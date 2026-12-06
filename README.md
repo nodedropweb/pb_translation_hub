@@ -1,125 +1,93 @@
 # PB Translation Hub
 
-[![Drupal](https://img.shields.io/badge/Drupal-10.x%20%7C%2011.x-blue.svg)](https://drupal.org)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org)
-[![Flutter](https://img.shields.io/badge/Flutter-stable-54C5F8.svg)](https://flutter.dev)
-[![MariaDB](https://img.shields.io/badge/MariaDB-10.5+-003545.svg)](https://mariadb.org)
+[Deutsche Fassung](README.de.md) · [Documentation / Dokumentation](docs/README.md)
 
-A self-hosted translation server that provides localized Drupal Project Browser metadata to the [Project Browser Localizer](https://drupal.org/project/pb_localizer) Drupal module.
+A server for Drupal module data. It reads public information about Drupal modules from drupal.org, has the texts **translated and reviewed by people**, and **adds** data that drupal.org does not provide: multilingual search, use cases, ratings, trends, information on maintainers and supporters.
 
----
+Two Drupal modules use it:
+
+- [PB Localizer](https://www.drupal.org/project/pb_localizer): an extension of Project Browser that shows translated module descriptions and categories.
+- [Project Store](https://www.drupal.org/project/project_store): a separate, store-style interface for finding modules.
+
+The hub was created for **Drupal e. V.**, the German Drupal association, to make getting started with Drupal easier in your own language.
+
+![The start page of the hub: module list with filters and status per Drupal version.](docs/images/en/01-module-list.png)
+
+## What it does
+
+| Area | Details |
+|---|---|
+| Sync | reads the module catalogue from drupal.org (quick, daily and full) with pacing and a contact in the user agent |
+| Translating | editor with the English original beside the translation, glossary, spell check (LanguageTool), AI pre-translation with your own key, review queue |
+| Audit | checks approved texts for titles, module names, links and glossary terms |
+| Store data | search index with synonyms, use cases, picks, maintainers, organizations, ratings, runs |
+| API | public read API for the Drupal modules, see [API reference](docs/en/api-reference.md) |
+
+More screenshots and the full description are in the [documentation](docs/en/README.md).
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────┐
-│                  Drupal Site                │
-│  Project Browser → pb_localizer module      │
-│           │ JSON request                    │
-└───────────┼─────────────────────────────────┘
-            │
-┌───────────▼─────────────────────────────────┐
-│              PB Translation Hub             │
-│                                             │
-│  Flutter Admin UI  ←→  Node.js Server       │
-│       :5173               :9901             │
-│                            │                │
-│                      ┌─────▼──────┐         │
-│                      │  MariaDB   │         │
-│                      └────────────┘         │
-│                       + JSON backups        │
-└─────────────────────────────────────────────┘
-            │
-┌───────────▼─────────────────────────────────┐
-│             drupal.org JSON:API              │
-│   Source of truth for module metadata       │
-└─────────────────────────────────────────────┘
+Drupal sites (PB Localizer, Project Store)
+        │  JSON
+        ▼
+  web server with TLS (host)
+        │  127.0.0.1:5173
+        ▼
+  client      nginx + SvelteKit app, proxies /api/
+        │
+  server      Node.js 22 / Express, port 9901
+     │   └──  languagetool (spell check, internal)
+     ▼
+  db          MariaDB 11.8
 ```
 
----
+| Folder | Content |
+|---|---|
+| `web_client` | the interface (SvelteKit, Svelte 5, TypeScript) |
+| `server` | API, sync, jobs, database migrations (`server/migrations`) |
+| `flutter_client` | the earlier Flutter interface, no longer deployed |
+| `docs` | documentation in English and German, screenshots |
+| `scripts` | rollout, backup, restore, secret rotation |
+| `tools` | helpers (privacy texts, test site, front web server) |
 
-## Features
+## Quick start (local)
 
-- **AI Bulk Translation** — translate thousands of modules via Google Gemini with cost estimation and stop-any-time support
-- **Shadow API** — serves translated module metadata as a drop-in replacement for the Drupal.org JSON:API
-- **Human Review Queue** — side-by-side split diff (original above, corrected below), one-click production approval; accessible only to users with the `reviewer` or `admin` role
-- **Role-Based Access Control** — `translator` users work exclusively in the editor; `reviewer` and `admin` users have access to the review queue
-- **User Management** — admin panel for activating pending users (with role selection), managing active users (deactivate / delete), and a 4-step self-registration flow
-- **Stale Detection** — MD5-based detection of upstream English changes that invalidate translations
-- **Intelligent Search** — SQL-scored search (exact > prefix > contains) with status filters (Priority, Review, Stale, Translated)
-- **Single-project Sync** — instant refresh of one module's metadata from Drupal.org without a full sync
-- **Sync Progress** — live progress bar showing total module count fetched from the first Drupal.org API response
-- **DB Migration System** — numbered SQL migrations in `server/migrations/`, automatically applied on server start
-- **Confetti Celebrations** — optional animated confetti on save/approve (toggle in settings), with 900 ms delay before navigation so the effect is visible
-- **Splash Screen** — branded HTML preloader with minimum 2200 ms display time
-- **Glassmorphism UI** — dark-mode-first Flutter interface with dynamic Unsplash backgrounds and multiple color themes
-- **Bilingual Filter Labels** — each dashboard filter shows the German label (bold, 13 px) and the English label (smaller, 10 px) stacked
-- **Keyboard-first workflow** — `Ctrl+Alt+S` save & next, `Ctrl+Enter` approve, and more
-- **GDPR-compliant help center** — consent-gated video embeds, no external requests without user action
+Requirement: Docker with Compose.
 
----
-
-## Getting Started
-
-### Requirements
-- Docker + Docker Compose (recommended)
-- *Or:* Node.js ≥ 18, MariaDB ≥ 10.5, Flutter stable SDK
-
-### Docker (recommended)
 ```bash
-cd /var/www/pb_translation_hub
+git clone https://github.com/nodedropweb/pb_translation_hub.git
+cd pb_translation_hub
+cp server/.env.example server/.env   # set JWT_SECRET, ENCRYPTION_KEY and the database values
+printf 'DB_ROOT_PASSWORD=change-me\nDB_PASSWORD=change-me\n' > .env   # for docker compose; DB_PASSWORD must match server/.env
 docker compose up -d --build
 ```
-App available at `http://localhost:5173`. Backend API at `http://localhost:9901`.
 
-### Manual dev startup
-```bash
-./hubctl.sh start
-```
-Use `./hubctl.sh stop | restart | status | logs` to manage services.
+Open `http://localhost:5173`. The first administrator is not created by the interface: register, then set `role = 'admin'` and `is_active = 1` for the account in the `users` table. Then start a sync on the "Sync" page. Please be considerate: a full sync is about 1,300 requests to drupal.org; "Reload a single module" is enough for trying things out. Set `SYNC_CONTACT` so that drupal.org knows who is asking.
 
-See [FLUTTER_DOCUMENTATION.md](./FLUTTER_DOCUMENTATION.md) for Flutter-specific dev instructions.
+Details: [Operations and development](docs/en/07-operations.md).
 
----
+## Data and secrets
 
-## Configuration
+The repository holds code and documentation only. It does **not** contain:
 
-Copy `server/.env.example` to `server/.env` and set:
+- `server/.env` and `.env` (passwords, keys, `JWT_SECRET`, `ENCRYPTION_KEY`),
+- live data (`server/data`, `server/uploads`) and database dumps,
+- backups.
 
-```ini
-UNSPLASH_ACCESS_KEY=...
-UNSPLASH_SECRET_KEY=...
-DB_HOST=127.0.0.1
-DB_USER=pb_hub
-DB_PASSWORD=...
-DB_NAME=pb_translation_hub
-JWT_SECRET=...
-GEMINI_API_KEY=...
-```
+Back up the secrets separately. Without `ENCRYPTION_KEY` the stored AI keys cannot be read after a move. How to back up and restore the data is described in [Operations, "Backup"](docs/en/07-operations.md#backup).
 
----
+## Documents
 
-## Ports
-
-| Service | Port |
+| Document | Content |
 |---|---|
-| Flutter frontend (dev) | 5173 |
-| Flutter frontend (Docker) | 5173 → nginx:80 |
-| Node.js backend | 9901 |
+| [docs/en/README.md](docs/en/README.md) | technical documentation, 10 chapters |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | deploying to a server with `deploy.sh` |
+| [AGENTS.md](AGENTS.md) | map for developers and AI coding agents |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute |
+| [CHANGELOG.md](CHANGELOG.md) | changes |
+| [docs/alt](docs/alt) | older documents, partly outdated |
 
-To change the Docker host port, edit `docker-compose.yml` under the `client:` service.
+## License
 
----
-
-## Documentation
-
-| File | Contents |
-|---|---|
-| [FLUTTER_DOCUMENTATION.md](./FLUTTER_DOCUMENTATION.md) | Flutter client deep-dive: screens, Quill editors, image loading, CORS, Android, themes, Docker build |
-| [AGENTS.md](./AGENTS.md) | AI agent / developer technical reference: layout, DB schema, API endpoints, widget patterns |
-| [DATABASE.md](./DATABASE.md) | MariaDB schema, migration system, backup strategy |
-| [DATA_STRUCTURE.md](./DATA_STRUCTURE.md) | JSON data shapes for projects and translations |
-| [DOCUMENTATION.md](./DOCUMENTATION.md) | Architecture, workflow, and feature overview |
-| [DEPLOYMENT.md](./DEPLOYMENT.md) | Production deployment with Docker + rsync, rolling restart, DB backup |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Contribution guidelines |
-| [CHANGELOG.md](./CHANGELOG.md) | Version history and change log |
+No license file yet. `package.json` states GPL-2.0-or-later, `server/package.json` ISC. This still has to be decided before the code is passed on.

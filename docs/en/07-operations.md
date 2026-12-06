@@ -94,7 +94,7 @@ An administrator maintains both under **Administration**, each in German and Eng
 
 ## Deployment
 
-`scripts/rollout.sh` with the steps `preflight`, `backup`, `deploy`, `verify`; back with `rollback-code` and `rollback-data`. Instructions: `ROLLOUT.md` (German). `deploy.sh` hands the data folders to the service user before restarting. The hub folder is **not under Git**; that is the first step towards working together.
+`scripts/rollout.sh` with the steps `preflight`, `backup`, `deploy`, `verify`; back with `rollback-code` and `rollback-data`. Instructions: `ROLLOUT.md` (German). `deploy.sh` hands the data folders to the service user before restarting. The code is in the Git repository `nodedropweb/pb_translation_hub` on GitHub (since 6 December 2026, private for now). Live data, `.env` files and backups are not part of it.
 
 Before deploying, check whether a bulk translation is running. The AI queue resumes after a restart; the use case job has to be started again.
 
@@ -103,6 +103,25 @@ Before deploying, check whether a bulk translation is running. The AI queue resu
 - **Daily on the server:** `scripts/server-backup.sh` via cron (03:45 server time): database, translation files, profile pictures; the dump is verified, 14 copies are kept in `~/backups/daily`.
 - **Before deploying:** `rollout.sh backup` (also copies to your own machine). Restore with `restore.sh`.
 - **Second copy:** `scripts/pull-backup.sh` runs on another machine (here Windows with WSL, task created by `scripts/windows-pull-task.ps1`, daily at noon and after logon). It fetches new copies over SSH, verifies them, keeps 60 and reports problems in `WARNUNG.txt` and a pop-up window. The `.env` files are not included: keep `server/.env` and `.env` safe separately, otherwise new passwords must be set after a restore and the AI keys entered again.
+
+### What a backup contains, and a restore on a new machine
+
+| Data | In the `backup.sh` archive | Otherwise |
+|---|---|---|
+| Database (translations, users, ratings, store data, scraped catalogue) | yes | |
+| `server/data/translations` (translation files, category names) | yes | |
+| `server/data/metadata` (about 500 MB, raw data from drupal.org) | **no** | comes back with a sync, or copy it with `rsync` from the server |
+| `server/data/agent-docs` (about 200 MB, use case sources) | **no** | comes back with the use case import, or `rsync` |
+| `server/.env`, `.env` | **no** | keep them safe separately |
+
+Restore:
+
+1. `git clone https://github.com/nodedropweb/pb_translation_hub.git`, put `server/.env` and `.env` in place.
+2. `docker compose up -d --build`.
+3. Pull an archive with `./backup.sh` (from the live server) or take an existing one, then `./restore.sh backups/<archive> --target local`. This **overwrites** the existing data.
+4. Optional: copy `metadata` and `agent-docs` from the old machine so that nothing has to be fetched from drupal.org again.
+
+Only the newest archive is needed. The folder `backups/` is not under Git.
 
 ## Renewing secrets
 
@@ -115,5 +134,5 @@ The "Runs" tab shows resource use (memory, CPU, database size, disk space) and c
 ## Open points around the project
 
 - **License unclear:** no license file; `package.json` says GPL-2.0-or-later, `server/package.json` ISC.
-- Older documents in the project folder (`README.md`, `DOCUMENTATION.md`, `FLUTTER_DOCUMENTATION.md`) partly describe the earlier state. This documentation takes precedence.
+- Older documents (`docs/alt`, `DATABASE.md`, `DATA_STRUCTURE.md`) partly describe the earlier state. This documentation takes precedence.
 - One operator, one account, no redundancy, load not measured.

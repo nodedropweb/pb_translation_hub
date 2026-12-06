@@ -88,7 +88,7 @@ Im Ordner `server`, nach `npm ci`. 144 Tests, am 25.11.2026 alle bestanden. Gepr
 
 ## Ausrollen
 
-`scripts/rollout.sh` mit den Schritten `preflight`, `backup`, `deploy`, `verify`; zurück mit `rollback-code` und `rollback-data`. Anleitung: `ROLLOUT.md`. `deploy.sh` gibt die Datenordner vor dem Neustart dem Dienstbenutzer. Der Hub-Ordner wird **nicht mit Git verwaltet**; für Zusammenarbeit ist das der erste Schritt.
+`scripts/rollout.sh` mit den Schritten `preflight`, `backup`, `deploy`, `verify`; zurück mit `rollback-code` und `rollback-data`. Anleitung: `ROLLOUT.md`. `deploy.sh` gibt die Datenordner vor dem Neustart dem Dienstbenutzer. Der Code liegt im Git-Repository `nodedropweb/pb_translation_hub` auf GitHub (seit 6.12.2026, vorerst privat). Live-Daten, `.env`-Dateien und Sicherungen gehören nicht dazu.
 
 Vor dem Ausrollen prüfen, ob eine Massenübersetzung läuft. Die KI-Warteschlange setzt nach einem Neustart fort, der Auftrag für Anwendungsfälle muss neu gestartet werden.
 
@@ -104,6 +104,25 @@ Ein Administrator pflegt beide unter **Verwaltung**, je auf Deutsch und Englisch
 - **Vor dem Ausrollen:** `rollout.sh backup` (auch mit Kopie auf den eigenen Rechner). Wiederherstellen mit `restore.sh`.
 - **Zweite Kopie:** `scripts/pull-backup.sh` läuft auf einem anderen Rechner (hier Windows mit WSL, Aufgabe über `scripts/windows-pull-task.ps1`, täglich 12 Uhr und nach der Anmeldung). Er holt neue Stände per SSH, prüft sie, behält 60 und meldet Probleme in `WARNUNG.txt` und einem Hinweisfenster. Nicht enthalten sind die `.env`-Dateien: Bewahren Sie `server/.env` und `.env` getrennt sicher auf, sonst müssen nach einer Wiederherstellung neue Passwörter gesetzt und die KI-Schlüssel neu eingetragen werden.
 
+### Was eine Sicherung enthält, und Wiederherstellung auf einem neuen Rechner
+
+| Daten | Im Archiv von `backup.sh` | Sonst |
+|---|---|---|
+| Datenbank (Übersetzungen, Nutzer, Bewertungen, Store-Daten, gescrapter Katalog) | ja | |
+| `server/data/translations` (Übersetzungsdateien, Kategorienamen) | ja | |
+| `server/data/metadata` (rund 500 MB, Rohdaten von drupal.org) | **nein** | kommt mit einem Sync zurück oder per `rsync` vom Server kopieren |
+| `server/data/agent-docs` (rund 200 MB, Quellen der Anwendungsfälle) | **nein** | kommt mit dem Import der Anwendungsfälle zurück oder per `rsync` |
+| `server/.env`, `.env` | **nein** | getrennt sicher aufbewahren |
+
+Wiederherstellen:
+
+1. `git clone https://github.com/nodedropweb/pb_translation_hub.git`, `server/.env` und `.env` an ihren Platz legen.
+2. `docker compose up -d --build`.
+3. Mit `./backup.sh` einen Stand vom Live-Server holen oder einen vorhandenen nehmen, dann `./restore.sh backups/<Archiv> --target local`. Das **überschreibt** die vorhandenen Daten.
+4. Optional: `metadata` und `agent-docs` vom alten Rechner kopieren, damit nichts erneut von drupal.org geholt werden muss.
+
+Es genügt der neueste Stand. Der Ordner `backups/` steht nicht unter Git.
+
 ## Geheimnisse erneuern
 
 `bash scripts/rotate-secrets.sh --yes` (auf dem Server) setzt neue Datenbank-Passwörter und einen eigenen `ENCRYPTION_KEY`, verschlüsselt gespeicherte KI-Schlüssel neu und sichert vorher.
@@ -115,5 +134,5 @@ Der Reiter "Läufe" zeigt Verbrauch (Arbeitsspeicher, CPU, Datenbankgröße, Pla
 ## Offene Punkte rund um das Projekt
 
 - **Lizenz ungeklärt:** keine Lizenzdatei; `package.json` nennt GPL-2.0-or-later, `server/package.json` ISC.
-- Ältere Unterlagen im Projektordner (`README.md`, `DOCUMENTATION.md`, `FLUTTER_DOCUMENTATION.md`) beschreiben teils den früheren Stand. Diese Dokumentation hat Vorrang.
+- Ältere Unterlagen (`docs/alt`, `DATABASE.md`, `DATA_STRUCTURE.md`) beschreiben teils den früheren Stand. Diese Dokumentation hat Vorrang.
 - Ein Betreiber, ein Konto, keine Ausfallsicherung, Last nicht gemessen.

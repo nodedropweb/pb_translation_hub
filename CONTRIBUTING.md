@@ -1,81 +1,30 @@
 # Contributing to PB Translation Hub
 
-## Getting Started
+Thank you for helping. The hub is small and has one operator, so a short message before bigger changes saves everybody time. Open an issue or write to the maintainers first.
+
+## Get it running
 
 1. Clone the repository.
-2. Copy `server/.env.example` to `server/.env` and fill in your credentials.
-3. Start the stack: `./hubctl.sh start`
-4. Open `http://localhost:5173`.
-5. Register a new account or log in with the admin account.
+2. `cp server/.env.example server/.env`, set `JWT_SECRET`, `ENCRYPTION_KEY` and the database values, and create `.env` for compose (see the [README](README.md#quick-start-local)).
+3. `docker compose up -d --build`
+4. Open `http://localhost:5173`, register, and make your account an administrator in the `users` table (`role = 'admin'`, `is_active = 1`).
 
-See [README.md](./README.md) for a full feature overview and [FLUTTER_DOCUMENTATION.md](./FLUTTER_DOCUMENTATION.md) for Flutter-specific setup.
+Please do not run a full sync against drupal.org just to try things out: it is about 1,300 requests. "Reload a single module" on the Sync page is enough. Set `SYNC_CONTACT`.
 
----
+## Working on the code
 
-## Development Workflow
+The map of the code is in [AGENTS.md](AGENTS.md). The rules that matter most:
 
-### Frontend (Flutter)
+- **Interface** (`web_client`, SvelteKit): German text in `t('...')`, English in `src/lib/i18n/en.ts`. Check types with `npm run check`.
+- **Server** (`server`, Node.js): prepared statements only. Schema changes as a **new** numbered file in `server/migrations/`, additive (`ADD COLUMN IF NOT EXISTS`). Run the tests with `node --test tests/*.test.js`.
+- **drupal.org:** keep the pacing and the contact in the user agent. Document new addresses in chapter 2 of the documentation.
+- **No secrets, no personal data:** never commit `.env` files, database dumps, backups or screenshots with real e-mail addresses.
+- The earlier Flutter interface (`flutter_client`) is not maintained.
 
-The frontend is a Flutter web application under `flutter_client/`.
+## Documentation
 
-- **Styles:** Use `ThemeAttributes` (`attrs.*`) — never hardcode colors.
-- **State:** Use Riverpod (`ref.watch` / `ref.read`). Do not use `setState` for shared state.
-- **Widgets:** Keep widgets under ~500 lines. Extract sub-widgets into a `widgets/` subdirectory when a screen grows large.
-- **WYSIWYG editors:** Always use the observer-disconnect pattern when writing to Quill. See [FLUTTER_DOCUMENTATION.md §5](./FLUTTER_DOCUMENTATION.md#5-wysiwyg-editors-quill).
-- **New screens:** Add the file under `lib/screens/<domain>/`, register the route in `lib/router.dart`, and add a role guard if the screen requires reviewer or admin access.
-- **Role guards:** Review-related routes must check `user_type != 'translator'` in the router redirect. See the existing `/review` route in `router.dart` as a reference.
-- **Confetti:** Trigger `ConfettiController.play()` on save/approve and delay navigation by 900 ms. Always check whether confetti is enabled in settings before playing.
-- **Images:** All network images must go through `ApiClient.proxyImageUrl()`. Use `CachedNetworkImage`, not `Image.network`. Wrap full-screen backgrounds in `RepaintBoundary`.
+English and German live side by side (`docs/en`, `docs/de`). Change both. Screenshots: `docs/images` (German interface) and `docs/images/en` (English interface). When the interface changes noticeably, retake the affected pictures.
 
-### Backend (Node.js)
+## Commits and pull requests
 
-The backend is a modular Express server. Routes are in `server/routes/`. The entry point is `server/index.js`.
-
-- **Database:** All queries must use the `db` pool with prepared statements (`mysql2`).
-- **Dual persistence:** When writing data, save to both MariaDB *and* the `server/data/` JSON backups.
-- **Response speed:** Send `res.json()` immediately after the DB write. Run file-system backup writes (`fs.writeJson`) asynchronously in the background.
-- **Role enforcement:** Review endpoints must check the user's `user_type`. Return HTTP 403 for `translator` users.
-- **Filtering:** Use `getFilteredIndex` for project list queries — do not duplicate that logic.
-- **AI prompts:** Keep `[DESCRIPTION]` and similar placeholders intact when editing Gemini prompts.
-- **Sync rate limit:** Do not remove the 100 ms delay between Drupal.org sync pages.
-- **Bulk translation limit:** Do not raise the 150-module cap without also extending the Dio `receiveTimeout` on the client.
-
-### DB Schema Changes
-
-All schema changes must go through the migration system in `server/migrations/`. See [DATABASE.md](./DATABASE.md) for the full migration workflow.
-
-- Name files `NNN_description.sql` with zero-padded numbers.
-- Only use `ADD COLUMN IF NOT EXISTS` and `CREATE TABLE IF NOT EXISTS` — never `DROP` or `RENAME` without explicit coordination.
-- Test your migration locally before deploying to production.
-
----
-
-## Testing
-
-- Test the Flutter UI at both a narrow viewport (tablet ~768 px) and a wide desktop viewport.
-- Verify HTML tags in descriptions survive AI translation without corruption.
-- For backend changes, test both the DB path and the JSON-file fallback path.
-- Test the registration flow with both `translator` and `reviewer` role selections.
-- Verify that a `translator` user cannot access the review queue (router redirect + HTTP 403 on the API).
-- Run `flutter analyze` before committing Flutter changes:
-  ```bash
-  wsl bash -i -c "cd /var/www/pb_translation_hub/flutter_client && flutter analyze"
-  ```
-
----
-
-## Commit Guidelines
-
-- Prefix commits: `fix:` for bug fixes, `feat:` for new features, `docs:` for documentation, `refactor:` for refactoring without behavior changes.
-- Keep commits focused on a single concern.
-- Do not commit `server/.env`, `server/data/`, or Flutter build artifacts.
-
----
-
-## Unsplash API Compliance
-
-Any feature that displays or selects Unsplash photos must:
-
-1. Use hotlinked URLs (`photo.urls.regular`) — do not proxy or re-host images.
-2. Trigger download tracking via `POST /api/unsplash/track-download`.
-3. Include UTM attribution on all links: `?utm_source=pb_translation_hub&utm_medium=referral`.
+Small, focused changes with a message that says what and why. Describe in the pull request what you tested. If AI tools helped, say so.
