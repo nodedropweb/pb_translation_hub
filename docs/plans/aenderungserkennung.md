@@ -56,7 +56,7 @@ Nach der Messung bleibt `changed` als Auslöser. Geändert wird nur, wie der Lau
 - **Rotation entzerren:** Beim Schreiben von `scraped_at` einen Versatz von zufälligen 0–20 Tagen zur 90-Tage-Frist
   aufschlagen (oder nach `crc32(machine_name)` staffeln). Sonst werden nach dem ersten Durchlauf alle Projekte am selben
   Tag wieder fällig (ab Mitte November 2026 ist das der Fall: ältester Eintrag 2026-11-17, Frist 90 Tage → 2027-02-15).
-- **Obergrenze pro Tag:** Ein Lauf liest höchstens etwa 1.500 Projekte am Tag (Einstellung, Standard 1.500). Bei einem
+- **Obergrenze pro Tag:** Ein Lauf liest höchstens etwa 6.000 Projekte am Tag (Einstellung, Standard 6.000). Bei einem
   Ausschlag arbeitet der Hub ihn über mehrere Tage ab, beliebte Projekte zuerst, statt 28 Stunden am Stück die Seite zu belasten.
 - **Anzeige:** „Restzeit“ im Fortschrittsfenster getrennt nach „laufender Betrieb“ und „Rückstand durch Ausschlag“.
 
@@ -125,7 +125,7 @@ bereits verarbeitet“. Danach sieht man auch bei „100 %“, dass der Hub aktu
 
 1. Messung: erledigt (siehe oben). Noch offen: Anteil der Beschreibungsänderungen ohne Release (für 3.3), und ob
    `released_at` leer ist, weil das Feld nicht mehr gefüllt wird.
-2. Obergrenze pro Tag und versetzte Rotation (3.1): **gebaut am 2026-12-06** (`MAINTAINER_DAILY_CAP`, Standard 1.500; Frist je
+2. Obergrenze pro Tag und versetzte Rotation (3.1): **gebaut am 2026-12-06** (`MAINTAINER_DAILY_CAP`, Standard 6.000; Frist je
    Projekt 90 bis 110 Tage), mit Tests in `tests/maintainerScraper.test.js`. Das macht die 28 Stunden zu mehreren kurzen Tagen.
 3. Merker aus dem Feed (3.2), mit Migration für `store_change_queue`, plus Test für `runChangeFeed`.
 4. Gezielter Beschreibungslauf (3.3), nur falls die Messung ihn rechtfertigt.
@@ -145,7 +145,7 @@ Jeder Schritt wird einzeln gebaut, getestet, deployt (`./deploy.sh --db-backup`)
 
 ## 6. Offene Entscheidungen
 
-1. Obergrenze pro Tag für Neu-Lesungen (Vorschlag 1.500) und Frist der Rotation (90 Tage, oder kürzer für Projekte mit vielen
+1. Obergrenze pro Tag für Neu-Lesungen (Standard 6.000) und Frist der Rotation (90 Tage, oder kürzer für Projekte mit vielen
    Installationen)?
 2. Sollen reine Formatierungsänderungen die Übersetzung als veraltet markieren (heute ja, Vorschlag: nein)?
 3. Reicht der tägliche Abgleich für Beschreibungen ohne Release, oder soll der gezielte Lauf (3.3) gebaut werden?

@@ -34,7 +34,7 @@ const AGE_SPREAD_DAYS = 21;
  * zur Grenze, kosten aber Platz in ihr. Ein Ausschlag (z. B. viele geänderte Projekte an einem Tag) wird so über Tage abgearbeitet.
  * 0 oder weniger: keine Grenze. Einstellbar mit MAINTAINER_DAILY_CAP.
  */
-const DAILY_CAP = process.env.MAINTAINER_DAILY_CAP === undefined ? 1500 : Number(process.env.MAINTAINER_DAILY_CAP) || 0;
+const DAILY_CAP = process.env.MAINTAINER_DAILY_CAP === undefined ? 6000 : Number(process.env.MAINTAINER_DAILY_CAP) || 0;
 const DEFAULT_BATCH = 200;
 const BLOCK_PAUSE_MIN_MS = 15 * 60 * 1000;
 const BLOCK_PAUSE_MAX_MS = 6 * 60 * 60 * 1000;

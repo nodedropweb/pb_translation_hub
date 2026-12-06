@@ -10,7 +10,7 @@ Dates are in `YYYY-MM-DD` format.
 ## [Unreleased]
 
 ### Changed (maintainer run, 2026-12-06)
-- At most 1,500 projects a day are read again (`MAINTAINER_DAILY_CAP`, 0 = no limit); never-read projects are not held back. The 90-day age limit is lengthened per project by 0 to 20 days. A burst of changes (6,561 projects on 2026-12-01) is worked off over several days instead of 28 hours at a stretch.
+- At most 6,000 projects a day are read again (`MAINTAINER_DAILY_CAP`, 0 = no limit); never-read projects are not held back. The 90-day age limit is lengthened per project by 0 to 20 days. A burst of changes (6,561 projects on 2026-12-01) is worked off over several days instead of 28 hours at a stretch.
 - The "Progress" window counts a project as done only if it is not due for a re-read.
 
 ### Changed (order of the themes, deployed 2026-12-01)

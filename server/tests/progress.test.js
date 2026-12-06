@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { stateOf, pct, releaseRun, themeRun } = require('../lib/progress');
+const { stateOf, pct, releaseRun, themeRun, maintainerHours } = require('../lib/progress');
 
 test('pct rounds to one decimal, never above 100 and survives an empty total', () => {
   assert.equal(pct(567, 1266), 44.8);
@@ -55,4 +55,11 @@ test('themeRun: themes with read releases, running while either run works on the
   assert.deepEqual([all.state, all.eta_hours], ['done', 0]);
   assert.equal(themeRun({ ...x, releasesRunning: false }, false).state, 'off');
   assert.equal(themeRun({ ...x, themes: 0, releases_read: 0, synced_at: null, releasesRunning: false }, true).state, 'ready');
+});
+
+test('maintainer duration: the work time, but at least what the daily limit allows', () => {
+  assert.equal(Math.round(maintainerHours(7765, 10, 0)), 28, 'no limit: 13 s per project');
+  assert.equal(Math.round(maintainerHours(7765, 10, 6000)), 31, 'limit 6,000 a day: a bit more than a day');
+  assert.equal(Math.round(maintainerHours(7765, 10, 1500)), 124, 'limit 1,500 a day: about five days');
+  assert.equal(Math.round(maintainerHours(50, 10, 6000) * 10) / 10, 0.2, 'normal operation is not slowed down by the limit');
 });

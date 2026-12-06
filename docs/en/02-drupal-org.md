@@ -80,7 +80,7 @@ The sync does not delete modules from the catalogue when they disappear from dru
 
 The project lists of drupal.org contain neither maintainers nor the names of supporters. The hub fetches them separately and deliberately slowly.
 
-**Order for maintainers:** popular projects never read before (1,000 installs or more), then projects created in the last 30 days, then by installs. A project is read again only if it changed or the entry is older than 90 days; failed ones after 1 day at the earliest, empty ones after 7 days. The 90 days are lengthened per project by 0 to 20 days (derived from the name) so that re-reads do not all fall due on the same day. At most 1,500 projects a day are read again (`MAINTAINER_DAILY_CAP`, 0 = no limit); never-read projects always go first and are not held back by the limit. A burst of changed projects is therefore worked off over several days.
+**Order for maintainers:** popular projects never read before (1,000 installs or more), then projects created in the last 30 days, then by installs. A project is read again only if it changed or the entry is older than 90 days; failed ones after 1 day at the earliest, empty ones after 7 days. The 90 days are lengthened per project by 0 to 20 days (derived from the name) so that re-reads do not all fall due on the same day. At most 6,000 projects a day are read again (`MAINTAINER_DAILY_CAP`, 0 = no limit); never-read projects always go first and are not held back by the limit. A burst of changed projects is therefore worked off over several days.
 
 **When throttled (429 or 403):** stop asking immediately, wait 15 minutes, then twice as long, at most 6 hours. `Retry-After` is the lower bound. The project stays in the queue.
 

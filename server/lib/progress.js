@@ -82,6 +82,15 @@ function themeRun(x, enabled) {
   };
 }
 
+/**
+ * Dauer der Projektverantwortlichen: die reine Arbeitszeit (eine Seite und meist einige Profile je Projekt, rund 3 Sekunden über
+ * der Pause), mindestens aber die Zeit, die die Tagesgrenze zulässt (`MAINTAINER_DAILY_CAP` Projekte je 24 Stunden).
+ */
+function maintainerHours(pending, delaySeconds, cap = scraper.DAILY_CAP) {
+  const work = (pending * (delaySeconds + 3)) / 3600;
+  return cap > 0 ? Math.max(work, (pending / cap) * 24) : work;
+}
+
 /** läuft | pause | off | window | ready | done */
 function stateOf({ running, pause, allowed, enabled, left }) {
   if (running) return pause ? 'pause' : 'running';
@@ -122,7 +131,7 @@ async function buildProgress(db, now = new Date(), { isRunning = () => false } =
       percent: pct(readProjects, totalProjects),
       // Die Maintainer kommen erst nach den Organisationen dran: ihre Zeit enthält deren Restzeit (siehe dailyReport).
       // Nur die eigene Dauer: eine Seite und meist einige Profile je Projekt, rund 3 Sekunden über der Pause.
-      eta_hours: sm.enabled ? (m.pending * (sm.delay_seconds + 3)) / 3600 : 0,
+      eta_hours: sm.enabled ? maintainerHours(m.pending, sm.delay_seconds) : 0,
       detail: { people: m.people, pending: m.pending },
     },
     releases,
@@ -153,4 +162,4 @@ async function buildProgress(db, now = new Date(), { isRunning = () => false } =
   };
 }
 
-module.exports = { buildProgress, releaseRun, themeRun, chain, stateOf, pct };
+module.exports = { maintainerHours, buildProgress, releaseRun, themeRun, chain, stateOf, pct };
