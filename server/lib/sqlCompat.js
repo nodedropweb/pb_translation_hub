@@ -92,6 +92,38 @@ async function init(db) {
   return isMariaDb;
 }
 
+/**
+ * Auf einer frischen MySQL-Datenbank legen die ersten Migrationen sechs Tabellen mit `utf8mb4_unicode_ci` an, alle anderen
+ * bekommen `utf8mb4_0900_ai_ci`. Abfragen, die beide verbinden, scheitern dann mit "Illegal mix of collations". Auf dem
+ * MariaDB-Hub (und in einem von dort übernommenen Abzug) tragen diese Tabellen schon dieselbe Kollation wie die anderen.
+ * Diese Funktion gleicht das nur auf MySQL an. Sie ändert nichts, wenn alles schon stimmt.
+ */
+const UNIFIED_TABLES = ['ignored_projects', 'priority_projects', 'projects', 'site_settings', 'translations', 'users'];
+
+async function unifyCollations(db, { isMariaDb, log = console } = {}) {
+  if (isMariaDb) return 0;
+  const target = collation.ai;
+  const marks = UNIFIED_TABLES.map(() => '?').join(',');
+  const [rows] = await db.query(
+    `SELECT TABLE_NAME AS name, TABLE_COLLATION AS coll FROM information_schema.TABLES
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (${marks})`, UNIFIED_TABLES);
+  const todo = rows.filter((r) => r.coll && r.coll !== target);
+  if (!todo.length) return 0;
+  const conn = await db.getConnection();
+  try {
+    // fremde Schlüssel zwischen diesen Tabellen verlangen sonst, dass alle gleichzeitig umgestellt sind
+    await conn.query('SET foreign_key_checks = 0');
+    for (const { name, coll } of todo) {
+      await conn.query(`ALTER TABLE \`${name}\` CONVERT TO CHARACTER SET utf8mb4 COLLATE ${target}`);
+      log.log(`[Migration] Kollation von ${name}: ${coll} → ${target}`);
+    }
+  } finally {
+    await conn.query('SET foreign_key_checks = 1');
+    conn.release();
+  }
+  return todo.length;
+}
+
 /** `ALTER TABLE t DROP FOREIGN KEY IF EXISTS name` */
 async function rewriteDropForeignKey(stmt, exists) {
   const m = stmt.match(/^ALTER\s+TABLE\s+`?(\w+)`?\s+DROP\s+FOREIGN\s+KEY\s+IF\s+EXISTS\s+`?(\w+)`?\s*$/i);
@@ -123,4 +155,4 @@ function makeExists(conn) {
   };
 }
 
-module.exports = { adaptStatement, makeExists, init, collation, splitTopLevel, rewriteAlter, rewriteCreateIndex, rewriteDropForeignKey };
+module.exports = { unifyCollations, UNIFIED_TABLES, adaptStatement, makeExists, init, collation, splitTopLevel, rewriteAlter, rewriteCreateIndex, rewriteDropForeignKey };

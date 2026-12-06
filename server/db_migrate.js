@@ -11,7 +11,7 @@
 
 const fs   = require('fs');
 const path = require('path');
-const { adaptStatement, makeExists } = require('./lib/sqlCompat');
+const { adaptStatement, makeExists, unifyCollations } = require('./lib/sqlCompat');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 
@@ -126,6 +126,9 @@ async function runMigrations(db) {
       conn.release();
     }
   }
+
+  const [[{ v: version }]] = await db.query('SELECT VERSION() AS v');
+  await unifyCollations(db, { isMariaDb: /mariadb/i.test(version) });
 
   if (count === 0) {
     console.log('[Migration] Datenbank ist aktuell — keine ausstehenden Migrationen.');

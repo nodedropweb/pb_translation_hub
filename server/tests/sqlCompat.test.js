@@ -52,3 +52,32 @@ test('MySQL: MariaDB-Kollationen werden ersetzt', async () => {
 test('splitTopLevel trennt nicht in Klammern und Anführungszeichen', () => {
   assert.deepEqual(splitTopLevel("ADD a ENUM('x,y','z'), ADD KEY k (a, b)"), ["ADD a ENUM('x,y','z')", 'ADD KEY k (a, b)']);
 });
+
+test('unifyCollations: MariaDB bleibt unberührt', async () => {
+  const { unifyCollations } = require('../lib/sqlCompat');
+  const db = { query: async () => { throw new Error('darf nicht fragen'); } };
+  assert.equal(await unifyCollations(db, { isMariaDb: true, log: { log() {} } }), 0);
+});
+
+test('unifyCollations: MySQL stellt nur abweichende Tabellen um, mit ausgeschalteten Fremdschlüsseln', async () => {
+  const { unifyCollations, collation } = require('../lib/sqlCompat');
+  const seen = [];
+  const conn = { query: async (s) => { seen.push(s.replace(/\s+/g, ' ')); }, release() { seen.push('release'); } };
+  const db = {
+    query: async () => [[{ name: 'projects', coll: 'utf8mb4_unicode_ci' }, { name: 'users', coll: collation.ai }]],
+    getConnection: async () => conn,
+  };
+  assert.equal(await unifyCollations(db, { isMariaDb: false, log: { log() {} } }), 1);
+  assert.deepEqual(seen, [
+    'SET foreign_key_checks = 0',
+    `ALTER TABLE \`projects\` CONVERT TO CHARACTER SET utf8mb4 COLLATE ${collation.ai}`,
+    'SET foreign_key_checks = 1',
+    'release',
+  ]);
+});
+
+test('unifyCollations: nichts zu tun, wenn alles gleich ist', async () => {
+  const { unifyCollations, collation } = require('../lib/sqlCompat');
+  const db = { query: async () => [[{ name: 'projects', coll: collation.ai }]], getConnection: async () => { throw new Error('keine Verbindung nötig'); } };
+  assert.equal(await unifyCollations(db, { isMariaDb: false }), 0);
+});
