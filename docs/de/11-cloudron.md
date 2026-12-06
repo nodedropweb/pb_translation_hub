@@ -39,6 +39,35 @@ python3 server/scripts/mariadb-to-mysql.py db.sql.gz \
 
 `translations/` aus dem Archiv nach `/app/data/hub-data/translations` kopieren. `JWT_SECRET` und `ENCRYPTION_KEY` aus der alten `server/.env` in `/app/data/secrets.env` übernehmen, sonst müssen sich alle neu anmelden und gespeicherte KI-Schlüssel sind nicht mehr lesbar.
 
+### Schneller: erst in eine lokale MySQL einspielen
+
+Den umgewandelten Abzug direkt in die App einzuspielen dauert bei einem großen Hub lange, weil MySQL die Tabelle `projects` für jede erzeugte Spalte neu aufbaut. Bei einem Testlauf mit den Livedaten (rund 63.000 Projekte) waren das fast zwei Stunden. Schneller geht es, wenn man einmal in einen beliebigen MySQL-8-Server einspielt und das Ergebnis dann mit `mysqldump` umzieht. Dieser schreibt die erzeugten Spalten in die Tabellendefinition und braucht keinen Umbau:
+
+```bash
+mysqldump --single-transaction --set-gtid-purged=OFF DB | gzip > hub-mysql.sql.gz
+zcat hub-mysql.sql.gz | mysql --max-allowed-packet=256M -h "$HOST" -u "$USER" -p "$DB"
+```
+
+Das Einspielen dieses Abzugs in die App-Datenbank dauerte etwa vier Minuten. Die App vor dem Import anhalten und danach starten; beim Start migriert der Hub und gleicht die Kollationen selbst an.
+
+### Ergebnis prüfen
+
+Diese Zahlen zwischen altem und neuem Hub vergleichen: Projekte (`SELECT COUNT(*) FROM projects`), Benutzer und Übersetzungen je Sprache (`SELECT langcode, COUNT(*) FROM translations GROUP BY langcode`). Die Übersetzungsdateien unter `hub-data/translations/<Sprache>/` entsprechen den Tabellenzeilen, dazu kommen die Hilfsdateien `_categories.json` und `_config.json`. Gespeicherte KI-Schlüssel (`users.google_ai_key`, `users.deepl_api_key`) sind nur mit dem alten `ENCRYPTION_KEY` lesbar.
+
+## Ressourcenbedarf
+
+Gemessen mit den Daten des Live-Hubs (rund 63.000 Projekte, rund 21.900 Übersetzungen):
+
+| | Größe |
+|---|---|
+| Arbeitsspeicher im Leerlauf | etwa 125 MB (das Paket setzt ein Limit von 1,5 GB) |
+| Datenbank | etwa 1 GB (936 MB Daten, 76 MB Indizes) |
+| Dateien in `/app/data` | etwa 860 MB, fast nur Übersetzungsdateien |
+| App-Code | 28 MB |
+| Docker-Image | etwa 2,7 GB (Cloudron-Basisimage, wird einmal geladen) |
+
+Für die Daten etwa 2 GB Speicher einplanen, für das Image etwa 3 GB, dazu mindestens 1 GB Arbeitsspeicher für die App. Bei Sync, Audit und KI-Läufen steigt der Speicherverbrauch; das wurde nicht gemessen.
+
 ## Installieren
 
 Siehe die README des Paket-Repositorys: mit `cloudron build` bauen, mit `cloudron install` installieren, dann `/app/data/config.env` bearbeiten (Administrator, `SYNC_CONTACT`) und einen Sync starten.

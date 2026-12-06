@@ -39,6 +39,35 @@ python3 server/scripts/mariadb-to-mysql.py db.sql.gz \
 
 Copy `translations/` from the archive into `/app/data/hub-data/translations`. Take `JWT_SECRET` and `ENCRYPTION_KEY` over from the old `server/.env` into `/app/data/secrets.env`, otherwise users have to sign in again and stored AI keys become unreadable.
 
+### Faster: import into a local MySQL first
+
+Importing the converted dump straight into the app is slow with a large hub, because MySQL rebuilds the table `projects` for each generated column. On a test run with the live data (about 63,000 projects) this took almost two hours. A quicker way is to import once into any MySQL 8 server and then move the result with `mysqldump`, which writes the generated columns in the table definition and needs no rebuild:
+
+```bash
+mysqldump --single-transaction --set-gtid-purged=OFF DB | gzip > hub-mysql.sql.gz
+zcat hub-mysql.sql.gz | mysql --max-allowed-packet=256M -h "$HOST" -u "$USER" -p "$DB"
+```
+
+Loading this dump into the app database took about four minutes. Stop the app before the import and start it afterwards; on start the hub migrates and aligns the collations by itself.
+
+### Check the result
+
+Compare these numbers between the old and the new hub: projects (`SELECT COUNT(*) FROM projects`), users, and translations per language (`SELECT langcode, COUNT(*) FROM translations GROUP BY langcode`). The translation files under `hub-data/translations/<language>/` match the table rows, plus the helper files `_categories.json` and `_config.json`. Stored AI keys (`users.google_ai_key`, `users.deepl_api_key`) are readable only with the old `ENCRYPTION_KEY`.
+
+## Resources
+
+Measured with the data of the live hub (about 63,000 projects, about 21,900 translations):
+
+| | Size |
+|---|---|
+| Memory when idle | about 125 MB (the package sets a limit of 1.5 GB) |
+| Database | about 1 GB (936 MB data, 76 MB indexes) |
+| Files in `/app/data` | about 860 MB, nearly all of it translation files |
+| App code | 28 MB |
+| Docker image | about 2.7 GB (Cloudron base image, pulled once) |
+
+Plan about 2 GB of disk space for the data and about 3 GB for the image, and at least 1 GB of memory for the app. Memory use rises during sync, audit and AI runs; this was not measured.
+
 ## Installing
 
 See the README of the package repository: build with `cloudron build`, install with `cloudron install`, then edit `/app/data/config.env` (administrator, `SYNC_CONTACT`) and start a sync.
