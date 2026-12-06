@@ -66,7 +66,7 @@ test('coreBounds reads the usual Composer constraints', () => {
   for (const none of ['', '  ', undefined, null, 'dev-main', '>=11 <10']) assert.equal(t.coreBounds(none), null, String(none));
 });
 
-test('releaseInfo covers every release and names the newest stable one', () => {
+test('releaseInfo counts only stable releases for the Drupal versions and names the newest stable one', () => {
   const json = {
     packages: {
       'drupal/gin': [
@@ -76,7 +76,10 @@ test('releaseInfo covers every release and names the newest stable one', () => {
       ],
     },
   };
-  assert.deepEqual(t.releaseInfo(json, 'gin'), { version: '4.1.0', released: 300, semver_min: 10000000, semver_max: 12999999 });
+  assert.deepEqual(t.releaseInfo(json, 'gin'), { version: '4.1.0', released: 300, semver_min: 10000000, semver_max: 11999999 });
+  // Nur eine Beta für Drupal 10 und 11 (danland): kein stabiles Release dafür, das Theme zählt dort nicht.
+  const danland = { packages: { 'drupal/danland': [{ version: '1.2.0-beta1', require: { 'drupal/core': '^9.3 || ^10 || ^11' } }, { version: '1.1.0', require: { 'drupal/core': '^8 || ^9' } }] } };
+  assert.equal(t.releaseInfo(danland, 'danland').semver_max, 9999999);
   assert.deepEqual(t.releaseInfo({ packages: { 'drupal/old': [{ version: '1.0.0' }] } }, 'old'), { version: '1.0.0', released: null, semver_min: 0, semver_max: 0 });
   assert.equal(t.releaseInfo({ packages: { 'drupal/open': [{ version: '1.0.0', require: { 'drupal/core': '<12' } }] } }, 'open').semver_min, 8000000);
   assert.equal(t.releaseInfo(null, 'gin'), null);

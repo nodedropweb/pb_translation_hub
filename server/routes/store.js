@@ -9,6 +9,7 @@
  * GET /store/trending?days=7&limit=12     — Öffentlich: Projekte mit dem größten Zuwachs an Installs
  * POST /admin/store/snapshot              — Admin: Messung der Install-Zahlen jetzt starten
  * GET /admin/store/docs-translate/status, POST …/estimate | start | stop — Reviewer/Admin: Massenübersetzung der Anwendungsfälle (Hintergrundauftrag, Schlüssel des Startenden)
+ * GET /admin/store/docs-list — Reviewer/Admin: Module mit Stand der Übersetzung in einer Sprache (fehlt, KI, von Hand)
  * GET/PUT /admin/store/docs/:name[/:lang] — Reviewer/Admin: Anwendungsfälle von Hand übersetzen (source = 'human'; die KI überschreibt sie nie)
  * GET  /store/category-counts?core=&covered=&maintained=&active= — Öffentlich: Module je Kategorie, mit denselben Filtern wie die Liste
  * GET  /store/search?q=&lang=&core=&category=&limit=&offset=  — Öffentlich: Suche (Relevanz vor Beliebtheit), siehe lib/storeSearch.js
@@ -378,6 +379,37 @@ module.exports = (ctx) => {
   router.post('/admin/store/docs-translate/stop', ...docsAuth, (req, res) => res.json({ stopping: docsJob.stop() }));
 
   // Anwendungsfälle von Hand übersetzen: Original und Übersetzung lesen, Übersetzung speichern (source = 'human').
+  // Die Module mit Anwendungsfällen und dem Stand ihrer Übersetzung in einer Sprache (Liste für den Editor im Store-Bereich).
+  router.get('/admin/store/docs-list', ...docsAuth, async (req, res) => {
+    const lang = docsLang(req.query.lang);
+    if (!lang || lang === 'en') return res.status(400).json({ error: 'lang ungültig' });
+    const state = ['missing', 'ai', 'human'].includes(req.query.state) ? req.query.state : 'all';
+    const q = String(req.query.q || '').trim().slice(0, 60);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 30, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    try {
+      const where = [];
+      const params = [lang];
+      if (state === 'missing') where.push('i.machine_name IS NULL');
+      else if (state !== 'all') { where.push('i.source = ?'); params.push(state); }
+      if (q) { where.push('d.machine_name LIKE ?'); params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`); }
+      const from = `FROM store_module_docs d LEFT JOIN store_module_docs_i18n i ON i.machine_name = d.machine_name AND i.lang = ?
+        LEFT JOIN store_search_meta m ON m.machine_name = d.machine_name ${where.length ? `WHERE ${where.join(' AND ')}` : ''}`;
+      const [[total]] = await db.execute(`SELECT COUNT(*) AS n ${from}`, params);
+      const [rows] = await db.execute(
+        `SELECT d.machine_name, COALESCE(m.installs, 0) AS installs, i.source, i.translated_at ${from}
+         ORDER BY COALESCE(m.installs, 0) DESC, d.machine_name ASC LIMIT ${limit} OFFSET ${offset}`, params);
+      res.set('Cache-Control', 'no-cache');
+      res.json({
+        total: Number(total.n), lang,
+        items: rows.map((r) => ({ machine_name: r.machine_name, installs: Number(r.installs), state: r.source || 'missing', translated_at: r.translated_at || null })),
+      });
+    } catch (err) {
+      console.error('[store] GET admin docs-list error:', err);
+      res.status(500).json({ error: 'Database error' });
+    }
+  });
+
   router.get('/admin/store/docs/:name', authenticateToken, isReviewerOrAdmin, async (req, res) => {
     const name = String(req.params.name || '');
     const lang = docsLang(req.query.lang);

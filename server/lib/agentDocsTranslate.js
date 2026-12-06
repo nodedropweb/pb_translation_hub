@@ -19,7 +19,17 @@ function matchGlossary(glossary, texts) {
 }
 
 /** Der Prompt: eine JSON-Antwort mit denselben Listen, gleich lang und in gleicher Reihenfolge. */
-function buildPrompt({ langName, keywords, useCases, glossary = [] }) {
+/**
+ * Anrede: neutral, ohne direkte Ansprache (so rät es auch die Richtlinie der deutschen Übersetzung, localize.drupal.de, Kapitel 04).
+ * Für Deutsch mit Beispielen, weil gerade dort "Bearbeiten Sie ..." naheliegt.
+ */
+const ADDRESS_RULE = {
+  de: 'Address the reader in a neutral way and do NOT use "Sie" or "du" (also no "Ihr/Ihre/dein"). Prefer the infinitive, a noun phrase or a plain statement, e.g. "Inhalte nach Rolle bearbeiten" or "Bilder werden automatisch verkleinert" instead of "Bearbeiten Sie Inhalte ..." or "Sie können Inhalte ... bearbeiten". Use no gendered terms where a neutral word exists.',
+};
+const addressRule = (lang) => ADDRESS_RULE[String(lang || '').toLowerCase().split(/[-_]/)[0]]
+  || 'Avoid addressing the reader directly; prefer the infinitive, a noun phrase or a plain statement. Where the language cannot avoid it, use the polite form.';
+
+function buildPrompt({ langName, lang = '', keywords, useCases, glossary = [] }) {
   const terms = matchGlossary(glossary, [...keywords, ...useCases]);
   const glossaryText = terms.length
     ? `\nGLOSSARY — translate these terms exactly as given, in every occurrence:\n${terms.map((t) => `- ${t.source} => ${t.preferred}`).join('\n')}\n`
@@ -30,7 +40,7 @@ RULES — follow them exactly:
 2. "keywords" has exactly ${keywords.length} strings and "use_cases" exactly ${useCases.length} strings, in the same order as the input. Never merge, split, add or drop an item.
 3. Module names, machine names, hook names, file names, paths, URLs, tokens like [node:title] and everything inside backticks stay unchanged.
 4. Keywords are search words: give the word people in that language would type, short and in lower case (keep proper names and acronyms such as SEO, RSS, API as they are).
-5. Use cases are short sentences that say what you can do with the module. Keep the meaning and the length, no explanations. Use the polite, formal form of address where the language has one.
+5. Use cases are short sentences that say what you can do with the module. Keep the meaning and the length, no explanations. ${addressRule(lang)}
 ${glossaryText}
 INPUT:
 ${JSON.stringify({ keywords, use_cases: useCases })}`;
@@ -72,7 +82,7 @@ async function translateDoc(db, { name, lang, langName, call, glossary = [], use
   const useCases = JSON.parse(rows[0].use_cases || '[]');
   const keywords = JSON.parse(rows[0].keywords || '[]');
   if (!useCases.length) return 'no-docs';
-  const out = parseResponse(await call(buildPrompt({ langName, keywords, useCases, glossary })), keywords.length, useCases.length);
+  const out = parseResponse(await call(buildPrompt({ langName, lang, keywords, useCases, glossary })), keywords.length, useCases.length);
   await db.execute(
     `REPLACE INTO store_module_docs_i18n (machine_name, lang, keywords, use_cases, source, translated_by, translated_at)
      VALUES (?, ?, ?, ?, 'ai', ?, NOW())`,

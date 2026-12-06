@@ -185,12 +185,15 @@ function coreBounds(constraint) {
 
 /**
  * Aus einer Paketdatei: Version des neuesten stabilen Releases, Datum des neuesten und die Drupal-Versionen, mit denen
- * mindestens ein Release läuft (so zählt drupal.org auch bei Modulen). null, wenn die Datei das Paket nicht nennt.
+ * mindestens ein stabiles Release läuft (so zählt drupal.org auch bei Modulen). null, wenn die Datei das Paket nicht nennt.
  */
 function releaseInfo(json, name) {
   const parsed = dependencies.parsePackage(json, name);
   if (!parsed) return null;
+  // Nur stabile Releases zählen (so installiert Composer standardmäßig): Eine Beta, die "^11" nennt, macht ein Theme noch nicht zu
+  // einem für Drupal 11 (Beispiel: danland, einzige Version für 10 und 11 ist 1.2.0-beta1).
   const bounds = dependencies.expandVersions(json.packages[`drupal/${name}`])
+    .filter((v) => dependencies.isStable(v.version))
     .map((v) => coreBounds(v.require && v.require['drupal/core']))
     .filter(Boolean);
   return {

@@ -314,4 +314,4 @@ async function hasDue(db) {
   return rows.length > 0;
 }
 
-module.exports = { expandVersions, parsePackage, projectOf, fetchPackage, fetchChanges, feedTime, runChangeFeed, runDependencyScan, scanNumbers, resolveAliases, extensionsOf, hasDue, RECHECK_DAYS, DELAY_MS };
+module.exports = { isStable, expandVersions, parsePackage, projectOf, fetchPackage, fetchChanges, feedTime, runChangeFeed, runDependencyScan, scanNumbers, resolveAliases, extensionsOf, hasDue, RECHECK_DAYS, DELAY_MS };

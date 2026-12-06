@@ -70,3 +70,12 @@ test('Auftrag: arbeitet ab, zählt, hält bei Schlüsselfehler an und läuft nur
   assert.ok(/Limit/.test(st.error));
   assert.strictEqual(db.written.length, 2);
 });
+
+test('the prompt asks for a neutral address: German without "Sie" and "du", other languages without direct address', () => {
+  const base = { langName: 'German', keywords: ['seo'], useCases: ['Edit content by role'] };
+  const de = buildPrompt({ ...base, lang: 'de' });
+  assert.ok(de.includes('do NOT use "Sie" or "du"'));
+  assert.ok(!de.includes('polite, formal form'));
+  const fr = buildPrompt({ ...base, langName: 'French', lang: 'fr' });
+  assert.ok(fr.includes('Avoid addressing the reader directly'));
+});

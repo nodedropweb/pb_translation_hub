@@ -16,6 +16,7 @@
 	import SearchTab from '#lib/components/store/SearchTab.svelte';
 	import ScrapeTab from '#lib/components/store/ScrapeTab.svelte';
 	import DocsTranslateCard from '#lib/components/store/DocsTranslateCard.svelte';
+	import DocsEditor from '#lib/components/store/DocsEditor.svelte';
 	import ProgressDialog from '#lib/components/store/ProgressDialog.svelte';
 
 	const TABS = [
@@ -93,6 +94,7 @@
 				<SearchTab {languages} />
 			{:else if tab === 'docs'}
 				<DocsTranslateCard {languages} />
+				<DocsEditor {languages} />
 			{:else if tab === 'scrape'}
 				<ScrapeTab />
 			{:else}
