@@ -31,6 +31,7 @@ Der Hub ersetzt den Project Browser nicht und ist nicht mit dem Project-Browser-
 | [8. Sicherheit](08-sicherheit.md) | Betreiber, Entwickler | gefundene Lücken, Behebung, offene Punkte |
 | [9. Zusammenarbeit](09-zusammenarbeit.md) | Project-Browser-Team | Anknüpfungspunkte, Grenzen, offene Fragen |
 | [10. Systemanforderungen und Wachstum](10-anforderungen.md) | Betreiber | heutiger Verbrauch, mehr Sprachen, mehr Websites |
+| [11. Der Hub auf Cloudron](11-cloudron.md) | Betreiber | Ein-Container-Paket, MySQL statt MariaDB, Daten übernehmen |
 
 ## Kurz in Zahlen (25.11.2026)
 

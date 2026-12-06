@@ -31,6 +31,7 @@ The hub does not replace Project Browser, and none of this has been agreed with 
 | [8. Security](08-security.md) | operators, developers | vulnerabilities found, fixes, open items |
 | [9. Working together](09-collaboration.md) | Project Browser team | integration points, limits, open questions |
 | [10. System requirements and growth](10-requirements.md) | operators | current use, more languages, more sites |
+| [11. Running on Cloudron](11-cloudron.md) | operators | one-container package, MySQL instead of MariaDB, moving data |
 
 ## Key figures (25 November 2026)
 

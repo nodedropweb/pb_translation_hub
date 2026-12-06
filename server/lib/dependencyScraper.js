@@ -12,11 +12,11 @@
 const ORIGIN = 'https://packages.drupal.org/files/packages/8/p2/drupal/';
 const NAME_RE = /^[a-z][a-z0-9_]{0,63}$/;
 /**
- * Dieselbe Regel für SQL (binär, sonst gilt "a" = "A"): Einträge im Index, deren Name kein Composer-Paket sein kann (Sandbox-Projekte
+ * Dieselbe Regel für SQL (mit utf8mb4_bin, sonst gilt "a" = "A"): Einträge im Index, deren Name kein Composer-Paket sein kann (Sandbox-Projekte
  * heißen nach ihrer Knotennummer, dazu einige mit Leerzeichen, Großbuchstaben oder Unterstrich am Anfang), gibt es bei
  * packages.drupal.org nicht. Sie werden weder gelesen noch gezählt: sonst blieben sie für immer "offen".
  */
-const NAME_SQL = `CAST(m.machine_name AS BINARY) REGEXP '${NAME_RE.source}'`;
+const NAME_SQL = `m.machine_name COLLATE utf8mb4_bin REGEXP '${NAME_RE.source}'`;
 const RECHECK_DAYS = 14;
 /** Pause zwischen zwei Paketdateien; RELEASE_DELAY_MS stellt sie um, nie unter 100. */
 const DELAY_MS = Math.max(Number(process.env.RELEASE_DELAY_MS) || 300, 100);
