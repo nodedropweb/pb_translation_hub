@@ -315,8 +315,7 @@
 	.badge { font-size: 0.7rem; font-weight: 600; padding: 0.05rem 0.45rem; border-radius: var(--radius-pill); background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.4); margin-left: 0.3rem; }
 	.check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
 	.addlang { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-	.select { min-height: 44px; background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 1.2rem; font: 500 0.95rem var(--font-body); }
-	.select option { color: #111; }
+	.select { min-height: 44px; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 2.2rem 0 1.2rem; font: 500 0.95rem var(--font-body); }
 	.foot { display: flex; justify-content: flex-end; }
 	.sk { height: 300px; }
 	.msg { padding: 0.6rem 1rem; border-radius: var(--radius-md); font-size: 0.9rem; }

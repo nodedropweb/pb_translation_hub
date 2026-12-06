@@ -184,8 +184,7 @@
 	.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
 	.add { display: flex; gap: 0.5rem; flex: 1 1 16rem; }
 	.add .input { flex: 1; }
-	.select { min-height: 44px; background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 1.2rem; font: 500 0.95rem var(--font-body); }
-	.select option { color: #111; }
+	.select { min-height: 44px; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 2.2rem 0 1.2rem; font: 500 0.95rem var(--font-body); }
 	.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 	.item { padding: 1rem 1.25rem; display: grid; gap: 0.75rem; }
 	.head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }

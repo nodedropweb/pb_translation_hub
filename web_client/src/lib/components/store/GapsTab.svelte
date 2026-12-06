@@ -181,8 +181,7 @@
 	.chip-link:hover, .chip-link:focus-visible { text-decoration: underline; }
 	.intro { color: var(--text-secondary); max-width: 44rem; margin: 0.25rem 0 1rem; }
 	.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
-	.select { min-height: 44px; background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 1.2rem; font: 500 0.95rem var(--font-body); }
-	.select option { color: #111; }
+	.select { min-height: 44px; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 2.2rem 0 1.2rem; font: 500 0.95rem var(--font-body); }
 	.scrape { padding: 1rem 1.25rem; display: grid; gap: 0.5rem; margin-bottom: 1rem; }
 	.scrape p { color: var(--text-secondary); font-size: 0.9rem; }
 	.bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }

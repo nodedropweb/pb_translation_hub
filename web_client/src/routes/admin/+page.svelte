@@ -245,15 +245,12 @@
 	}
 	.select {
 		min-height: 44px;
-		background: var(--glass-bg);
+		background-color: var(--glass-bg);
 		color: var(--text-primary);
 		border: 1px solid var(--glass-border);
 		border-radius: var(--radius-pill);
-		padding: 0 1rem;
+		padding: 0 2.2rem 0 1rem;
 		font: 500 0.9rem var(--font-body);
-	}
-	.select option {
-		color: #111;
 	}
 	.sk {
 		height: 280px;

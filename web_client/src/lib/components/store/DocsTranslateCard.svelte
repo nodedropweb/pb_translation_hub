@@ -145,8 +145,7 @@
 	.row label { display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--text-secondary); }
 	.check { display: flex !important; align-items: center; gap: 0.5rem; grid-template-columns: none; }
 	.num { width: 8rem; }
-	.select { min-height: 44px; background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 1.2rem; font: 500 0.95rem var(--font-body); }
-	.select option { color: #111; }
+	.select { min-height: 44px; background-color: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); padding: 0 2.2rem 0 1.2rem; font: 500 0.95rem var(--font-body); }
 	.bar { height: 10px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 	.fill { height: 100%; background: var(--accent-primary); transform-origin: left; transition: transform 0.4s ease; }
 	.errs { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.85rem; display: grid; gap: 0.2rem; }

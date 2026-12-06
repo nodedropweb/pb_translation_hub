@@ -151,9 +151,6 @@
 		padding: 0;
 		margin: 0;
 	}
-	select.input option {
-		color: #111;
-	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;

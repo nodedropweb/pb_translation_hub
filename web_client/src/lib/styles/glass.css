@@ -464,3 +464,37 @@ html[data-motion='off'] *::after {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/*
+ * Auswahllisten (select): Die geöffnete Liste zeichnet der Browser selbst und erbt sonst nur die helle Schrift der Seite, aber
+ * keinen Hintergrund, die Einträge sind dann hell auf hell oder dunkel auf dunkel kaum lesbar. Darum bekommt die Liste hier
+ * eine feste, dunkle Fläche aus dem Farbsatz des gewählten Themes, und das Feld einen eigenen Pfeil.
+ */
+select,
+select.input {
+	color-scheme: dark;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+	padding-right: 2.2rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23d8d0c8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.9rem center;
+	background-size: 0.75rem;
+}
+select:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+select option,
+select optgroup {
+	background-color: var(--bg-secondary, #1c1510);
+	color: var(--text-primary, #f5efe8);
+}
+select option:checked {
+	background-color: var(--accent, #3aa7d8);
+	color: #fff;
+}
+select option:disabled {
+	color: var(--text-muted, #8a8178);
+}

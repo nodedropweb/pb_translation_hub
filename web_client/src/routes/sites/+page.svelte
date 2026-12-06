@@ -335,9 +335,6 @@
 		border-radius: var(--radius-pill);
 		cursor: pointer;
 	}
-	.sel select option {
-		color: #1c1510;
-	}
 	.sel select:focus-visible {
 		outline: 2px solid var(--accent-primary);
 		outline-offset: 2px;
