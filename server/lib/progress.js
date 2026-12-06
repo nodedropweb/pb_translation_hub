@@ -96,11 +96,12 @@ async function buildProgress(db, now = new Date(), { isRunning = () => false } =
     settings.getSettings(db, 'themes'), themes.counts(db)]);
   const releases = releaseRun({ ...scan, running: scan.running || isRunning('releases') }, sr.enabled);
   const [[tot]] = await db.execute('SELECT COUNT(*) AS c FROM projects');
-  const [[read]] = await db.execute("SELECT COUNT(*) AS c FROM store_scrape_log WHERE kind = 'maintainers'");
   const m = report.maintainers;
   const o = report.organizations;
   const totalProjects = Number(tot.c) || 0;
-  const readProjects = Math.min(Number(read.c) || 0, totalProjects);
+  // Aktuell sind die Projekte, die nicht zum Neulesen anstehen (geändert, zu alt, Fehlversuch). Nur "irgendwann gelesen" zu
+  // zählen zeigte 100 %, während die Restzeit noch viele Stunden nannte.
+  const readProjects = Math.max(totalProjects - Math.min(Number(m.pending) || 0, totalProjects), 0);
 
   const orgLeft = o.requests_left > 0;
   const runs = [
