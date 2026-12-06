@@ -92,6 +92,8 @@ const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
 app.use(cors(allowedOrigins.length ? {
   origin: allowedOrigins,
 } : undefined));
+// Oberfläche selbst ausliefern (nur wenn SERVE_CLIENT_DIR gesetzt ist, z. B. als Cloudron-App). Vor helmet.
+if (process.env.SERVE_CLIENT_DIR) require('./lib/clientServer').install(app, process.env.SERVE_CLIENT_DIR);
 app.use(helmet({
   // Der Server liefert nur Daten, nie eine Anwendung: Nichts darf nachgeladen oder ausgeführt werden.
   // (Die Oberfläche bekommt ihre eigene Richtlinie vom nginx und aus dem Build.)
@@ -942,6 +944,7 @@ app.listen(PORT, async () => {
   // runMigrations() ist idempotent und sicher bei jedem Start.
   // Neue Spalten/Tabellen werden automatisch erkannt und angewendet.
   try {
+    await require('./lib/sqlCompat').init(db);
     await runMigrations(db);
   } catch (e) {
     console.error('[Startup] KRITISCH: DB-Migration fehlgeschlagen:', e.message);

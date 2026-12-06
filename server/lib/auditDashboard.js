@@ -1,4 +1,5 @@
 'use strict';
+const { collation } = require('./sqlCompat');
 
 /**
  * Kennzahlen für das Audit-Dashboard: wie viel von dem, was der Store zeigt, ist übersetzt?
@@ -40,7 +41,7 @@ async function dashboard(db, { langcode, core = 11 }) {
   const coreNum = major < 1000 ? major * 1000000 : major;
   const base = `
     FROM store_search_meta m
-    LEFT JOIN translations t ON t.machine_name = m.machine_name COLLATE utf8mb4_uca1400_ai_ci
+    LEFT JOIN translations t ON t.machine_name = m.machine_name COLLATE ${collation.ai}
       AND t.langcode = ? AND t.is_reviewed = 1 AND COALESCE(t.body, '') <> ''
     WHERE m.revoked = 0 AND m.semver_min <= ? AND m.semver_max >= ?`;
   const p = [langcode, coreNum, coreNum];
@@ -64,7 +65,7 @@ async function dashboard(db, { langcode, core = 11 }) {
     `SELECT c.category_uuid AS uuid, COUNT(*) AS total, SUM(t.machine_name IS NOT NULL) AS translated
      FROM store_search_categories c
      JOIN store_search_meta m ON m.machine_name = c.machine_name
-     LEFT JOIN translations t ON t.machine_name = m.machine_name COLLATE utf8mb4_uca1400_ai_ci
+     LEFT JOIN translations t ON t.machine_name = m.machine_name COLLATE ${collation.ai}
        AND t.langcode = ? AND t.is_reviewed = 1 AND COALESCE(t.body, '') <> ''
      WHERE m.revoked = 0 AND m.semver_min <= ? AND m.semver_max >= ?
      GROUP BY c.category_uuid`, p);

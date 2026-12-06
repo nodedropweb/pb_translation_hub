@@ -11,6 +11,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { adaptStatement, makeExists } = require('./lib/sqlCompat');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 
@@ -87,7 +88,14 @@ async function runMigrations(db) {
     try {
       await conn.beginTransaction();
 
-      for (const stmt of statements) {
+      // MySQL kennt `ADD COLUMN IF NOT EXISTS` und `CREATE INDEX IF NOT EXISTS` nicht; dann wird umgeschrieben.
+      const [[{ v: serverVersion }]] = await conn.query('SELECT VERSION() AS v');
+      const isMariaDb = /mariadb/i.test(serverVersion);
+      const exists = makeExists(conn);
+
+      for (const raw of statements) {
+        const stmt = await adaptStatement(raw, { isMariaDb, exists });
+        if (stmt === null) continue; // Spalte oder Index gibt es schon
         await conn.execute(stmt);
       }
 
