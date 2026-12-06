@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { processProject, runMaintainerScrape, selectCandidates, MIN_DELAY_MS } = require('../lib/maintainerScraper');
+const { processProject, runMaintainerScrape, selectCandidates, countCandidates, renewBudget, MIN_DELAY_MS } = require('../lib/maintainerScraper');
 
 /** Antwort von /drupalorg-api/project-maintainers?nid=… (Form wie bei drupal.org; der Schlüssel ist die Benutzernummer). */
 const page = {
@@ -15,13 +15,15 @@ const page = {
 };
 
 /** Eine kleine Datenbank-Attrappe: merkt sich alle Anweisungen. */
-function fakeDb({ existing = [], candidates = [] } = {}) {
+function fakeDb({ existing = [], candidates = [], readToday = 0 } = {}) {
   const calls = [];
   return {
     calls,
     execute: async (sql, params = []) => {
       calls.push({ sql: sql.replace(/\s+/g, ' ').trim(), params });
       if (sql.includes('FROM store_people WHERE username IN')) return [existing.map((u) => ({ username: u }))];
+      if (sql.includes('FROM store_scrape_log WHERE kind')) return [[{ n: readToday }]];
+      if (sql.includes('COUNT(*) AS n, COALESCE(SUM(c.is_new)')) return [[{ n: candidates.length, fresh: candidates.filter((c) => c.is_new).length }]];
       if (sql.includes('FROM projects p')) return [candidates];
       return [[], undefined];
     },
@@ -190,4 +192,33 @@ test('Gezielter Lauf: nur gültige Namen, ohne Rücksicht auf vorhandene Vermerk
   assert.ok(!/store_scrape_log/.test(seen.sql), 'der Vermerk des letzten Laufs zählt hier nicht');
   assert.ok(/source = 'manual'/.test(seen.sql), 'von Hand gepflegte bleiben unberührt');
   assert.deepStrictEqual(await selectCandidates(db, { names: ['!!'] }), []);
+});
+
+const many = (n, isNew) => Array.from({ length: n }, (_, i) => ({ machine_name: `${isNew ? 'new' : 'old'}${i}`, installs: 0, node_changed: null, nid: 1, is_new: isNew ? 1 : 0 }));
+
+test('daily limit: never-read projects always stay, re-reads only as many as the limit allows', async () => {
+  const db = fakeDb({ candidates: [...many(2, true), ...many(5, false)] });
+  const rows = await selectCandidates(db, { limit: 50, renewLimit: 3 });
+  assert.deepEqual(rows.map((r) => r.machine_name), ['new0', 'new1', 'old0', 'old1', 'old2']);
+  assert.equal((await selectCandidates(db, { limit: 50, renewLimit: 0 })).length, 2, 'only never-read ones when the budget is used up');
+  assert.equal((await selectCandidates(db, { limit: 50 })).length, 7, 'without a limit everything is selected');
+});
+
+test('counting with a limit: never-read plus at most the remaining re-reads', async () => {
+  const db = fakeDb({ candidates: [...many(2, true), ...many(5, false)] });
+  assert.equal(await countCandidates(db, { renewLimit: 3 }), 5);
+  assert.equal(await countCandidates(db, { renewLimit: 0 }), 2);
+  assert.equal(await countCandidates(db, { renewLimit: 100 }), 7);
+});
+
+test('the budget is the cap minus the reads of the last 24 hours, never negative, no cap means no limit', async () => {
+  assert.equal(await renewBudget(fakeDb({ readToday: 400 }), 1500), 1100);
+  assert.equal(await renewBudget(fakeDb({ readToday: 2000 }), 1500), 0);
+  assert.equal(await renewBudget(fakeDb(), 0), Infinity);
+});
+
+test('the age limit is spread over 21 days per project so that re-reads do not fall due on one day', async () => {
+  const db = fakeDb({ candidates: [] });
+  await selectCandidates(db, { limit: 5 });
+  assert.ok(db.calls[0].sql.includes('INTERVAL (? + CRC32(p.machine_name) % 21) DAY'));
 });

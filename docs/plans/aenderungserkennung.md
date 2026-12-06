@@ -125,8 +125,8 @@ bereits verarbeitet“. Danach sieht man auch bei „100 %“, dass der Hub aktu
 
 1. Messung: erledigt (siehe oben). Noch offen: Anteil der Beschreibungsänderungen ohne Release (für 3.3), und ob
    `released_at` leer ist, weil das Feld nicht mehr gefüllt wird.
-2. Obergrenze pro Tag und versetzte Rotation (3.1), mit Tests in `tests/` für `selectCandidates`. Das macht die 28 Stunden
-   zu mehreren kurzen Tagen.
+2. Obergrenze pro Tag und versetzte Rotation (3.1): **gebaut am 2026-12-06** (`MAINTAINER_DAILY_CAP`, Standard 1.500; Frist je
+   Projekt 90 bis 110 Tage), mit Tests in `tests/maintainerScraper.test.js`. Das macht die 28 Stunden zu mehreren kurzen Tagen.
 3. Merker aus dem Feed (3.2), mit Migration für `store_change_queue`, plus Test für `runChangeFeed`.
 4. Gezielter Beschreibungslauf (3.3), nur falls die Messung ihn rechtfertigt.
 5. Hash-Normalisierung (3.4), mit Migration und Neuberechnung. Zuletzt, weil es alle Projekte betrifft.

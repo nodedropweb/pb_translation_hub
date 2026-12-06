@@ -27,6 +27,14 @@ const USER_URL = 'https://www.drupal.org/api-d7/user.json';
 const { refreshPerson, PROFILE_URL, STALE_DAYS } = require('./profileRefresh');
 const MIN_DELAY_MS = 10000;
 const MAX_AGE_DAYS = 90;
+/** Die Frist wird je Projekt um 0 bis 20 Tage verlängert (aus dem Namen, ohne Zufall), damit nicht alle am selben Tag wieder fällig werden. */
+const AGE_SPREAD_DAYS = 21;
+/**
+ * Höchstens so viele Projekte pro 24 Stunden erneut lesen (Änderung, Alter, Wiederholung). Noch nie gelesene Projekte zählen nicht
+ * zur Grenze, kosten aber Platz in ihr. Ein Ausschlag (z. B. viele geänderte Projekte an einem Tag) wird so über Tage abgearbeitet.
+ * 0 oder weniger: keine Grenze. Einstellbar mit MAINTAINER_DAILY_CAP.
+ */
+const DAILY_CAP = process.env.MAINTAINER_DAILY_CAP === undefined ? 1500 : Number(process.env.MAINTAINER_DAILY_CAP) || 0;
 const DEFAULT_BATCH = 200;
 const BLOCK_PAUSE_MIN_MS = 15 * 60 * 1000;
 const BLOCK_PAUSE_MAX_MS = 6 * 60 * 60 * 1000;
@@ -93,7 +101,7 @@ function createHttpDeps() {
 // Beliebte Projekte ohne Vermerk kommen vor den neuen der letzten 30 Tage: sonst wartet ein beliebtes Projekt, solange ständig neue nachkommen.
 const POPULAR_INSTALLS = 1000;
 
-const CANDIDATE_SELECT = `SELECT p.machine_name, COALESCE(s.installs, 0) AS installs,
+const CANDIDATE_SELECT = `SELECT p.machine_name, COALESCE(s.installs, 0) AS installs, (l.machine_name IS NULL) AS is_new,
             JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.attributes.changed')) AS node_changed,
             JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.attributes.drupal_internal__nid')) AS nid
      FROM projects p
@@ -107,14 +115,15 @@ const CANDIDATE_SELECT = `SELECT p.machine_name, COALESCE(s.installs, 0) AS inst
          OR (l.status = 'failed' AND l.scraped_at < DATE_SUB(NOW(), INTERVAL 1 DAY))
          OR (l.status = 'empty' AND l.scraped_at < DATE_SUB(NOW(), INTERVAL 7 DAY))
          OR (l.status <> 'failed' AND (NOT (l.node_changed <=> JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.attributes.changed')))
-                                       OR l.scraped_at < DATE_SUB(NOW(), INTERVAL ? DAY)))
+                                       OR l.scraped_at < DATE_SUB(NOW(), INTERVAL (? + CRC32(p.machine_name) % ${AGE_SPREAD_DAYS}) DAY)))
        )`;
 
 /**
  * Welche Projekte sind dran? Beliebteste zuerst. Siehe Kopfkommentar für die Regeln.
  * @returns {Promise<{machine_name: string, installs: number, node_changed: string|null}[]>}
  */
-async function selectCandidates(db, { limit = DEFAULT_BATCH, minInstalls = 0, maxAgeDays = MAX_AGE_DAYS, names = [] } = {}) {
+async function selectCandidates(db, options = {}) {
+  const { limit = DEFAULT_BATCH, minInstalls = 0, maxAgeDays = MAX_AGE_DAYS, names = [] } = options;
   const n = Math.min(Math.max(parseInt(limit, 10) || DEFAULT_BATCH, 1), 1000);
   if (names.length) {
     // Gezielt diese Projekte lesen, auch wenn sie schon vermerkt sind (z. B. nach einer Korrektur im Scanner).
@@ -137,16 +146,36 @@ async function selectCandidates(db, { limit = DEFAULT_BATCH, minInstalls = 0, ma
      ORDER BY (l.machine_name IS NULL AND COALESCE(s.installs, 0) >= ${POPULAR_INSTALLS}) DESC, (l.machine_name IS NULL) DESC, COALESCE(STR_TO_DATE(LEFT(JSON_UNQUOTE(JSON_EXTRACT(p.data, '$.attributes.created')), 10), '%Y-%m-%d') >= DATE_SUB(CURDATE(), INTERVAL 30 DAY), 0) DESC, COALESCE(s.installs, 0) DESC, p.machine_name ASC LIMIT ${n}`,
     [Number(minInstalls) || 0, Number(minInstalls) || 0, Number(maxAgeDays) || MAX_AGE_DAYS],
   );
-  return rows.map((r) => ({ machine_name: r.machine_name, installs: Number(r.installs) || 0, node_changed: r.node_changed || null, nid: Number(r.nid) || null }));
+  // Tagesgrenze: nie gelesene Projekte stehen vorn und bleiben alle drin, von den übrigen nur so viele, wie die Grenze noch zulässt.
+  let renewals = Number.isFinite(options.renewLimit) ? Math.max(options.renewLimit, 0) : Infinity;
+  const kept = rows.filter((r) => Number(r.is_new) === 1 || r.is_new === true || renewals-- > 0);
+  return kept.map((r) => ({ machine_name: r.machine_name, installs: Number(r.installs) || 0, node_changed: r.node_changed || null, nid: Number(r.nid) || null }));
 }
 
-/** Wie viele Projekte sind insgesamt dran (für die Anzeige)? */
-async function countCandidates(db, { minInstalls = 0, maxAgeDays = MAX_AGE_DAYS } = {}) {
-  const [[row]] = await db.execute(
-    `SELECT COUNT(*) AS n FROM (${CANDIDATE_SELECT}) c`,
-    [Number(minInstalls) || 0, Number(minInstalls) || 0, Number(maxAgeDays) || MAX_AGE_DAYS],
-  );
-  return Number(row.n) || 0;
+/**
+ * Wie viele Projekte dürfen heute noch erneut gelesen werden? Gezählt wird jede Lesung der letzten 24 Stunden.
+ * @returns {Promise<number>} Infinity ohne Grenze
+ */
+async function renewBudget(db, cap = DAILY_CAP) {
+  if (!(cap > 0)) return Infinity;
+  const [[row]] = await db.execute("SELECT COUNT(*) AS n FROM store_scrape_log WHERE kind = 'maintainers' AND scraped_at > DATE_SUB(NOW(), INTERVAL 1 DAY)");
+  return Math.max(cap - (Number(row.n) || 0), 0);
+}
+
+/**
+ * Wie viele Projekte sind insgesamt dran (für die Anzeige)? Mit `renewLimit` nur so viele erneute Lesungen, wie die Tagesgrenze
+ * zulässt (für die Frage "gibt es jetzt Arbeit?"); nie gelesene zählen immer.
+ */
+async function countCandidates(db, { minInstalls = 0, maxAgeDays = MAX_AGE_DAYS, renewLimit = Infinity } = {}) {
+  const params = [Number(minInstalls) || 0, Number(minInstalls) || 0, Number(maxAgeDays) || MAX_AGE_DAYS];
+  if (!Number.isFinite(renewLimit)) {
+    const [[row]] = await db.execute(`SELECT COUNT(*) AS n FROM (${CANDIDATE_SELECT}) c`, params);
+    return Number(row.n) || 0;
+  }
+  const [[row]] = await db.execute(`SELECT COUNT(*) AS n, COALESCE(SUM(c.is_new), 0) AS fresh FROM (${CANDIDATE_SELECT}) c`, params);
+  const total = Number(row.n) || 0;
+  const fresh = Math.min(Number(row.fresh) || 0, total);
+  return fresh + Math.min(total - fresh, Math.max(renewLimit, 0));
 }
 
 async function writeLog(db, candidate, status, count) {
@@ -332,6 +361,6 @@ function requestStop() {
 }
 
 module.exports = {
-  createHttpDeps, selectCandidates, countCandidates, processProject, runMaintainerScrape,
+  createHttpDeps, selectCandidates, countCandidates, renewBudget, DAILY_CAP, AGE_SPREAD_DAYS, processProject, runMaintainerScrape,
   isRunning: () => running, pause: () => pause, lastRun: () => lastRun, progress: () => progress, requestStop, MIN_DELAY_MS,
 };

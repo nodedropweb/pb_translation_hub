@@ -59,7 +59,7 @@ function createRunners(db, deps, { now = () => Date.now(), log = console } = {})
       },
     },
     maintainers: {
-      hasWork: async () => (await maintainers.countCandidates(db)) > 0 || (await profiles.selectDue(db, 1)).length > 0,
+      hasWork: async () => (await maintainers.countCandidates(db, { renewLimit: await maintainers.renewBudget(db) })) > 0 || (await profiles.selectDue(db, 1)).length > 0,
       stop: () => maintainers.requestStop(),
       run: async (gate, { delayMs, batch, manual }) => {
         // Erst Profile auffrischen (gemeldete zuerst, dann reihum), danach die Projekte.
@@ -71,7 +71,7 @@ function createRunners(db, deps, { now = () => Date.now(), log = console } = {})
           const why = await gate();
           if (why) return { projects: 0, checked: refreshed, stopped: why };
         }
-        const r = await maintainers.runMaintainerScrape(db, { ...deps.scrape, delayMs }, { limit: batch, maxMs: SLICE_MS, shouldContinue: gate });
+        const r = await maintainers.runMaintainerScrape(db, { ...deps.scrape, delayMs }, { limit: batch, maxMs: SLICE_MS, shouldContinue: gate, ...(manual ? {} : { renewLimit: await maintainers.renewBudget(db) }) });
         if (r.skipped) return r;
         log.log(`[Maintainer] ${r.projects} Projekte gelesen (ok ${r.ok}, leer ${r.empty}, fehlgeschlagen ${r.failed}, gebremst ${r.blocked})`);
         return { ...r, idle: !r.projects && !refreshed && !r.stopped };

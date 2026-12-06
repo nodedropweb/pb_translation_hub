@@ -80,7 +80,7 @@ Module, die auf drupal.org verschwinden, löscht der Abgleich nicht aus dem Kata
 
 drupal.org liefert in den Projektlisten weder Projektverantwortliche noch Namen von Unterstützern. Der Hub holt sie getrennt und bewusst langsam.
 
-**Reihenfolge beim Lesen der Projektverantwortlichen:** beliebte, noch nie gelesene Projekte (ab 1.000 Installationen), dann neue Projekte der letzten 30 Tage, dann nach Installationen. Erneut gelesen wird nur, wenn sich das Projekt geändert hat oder der Eintrag älter als 90 Tage ist; fehlgeschlagene frühestens nach 1 Tag, leere nach 7 Tagen.
+**Reihenfolge beim Lesen der Projektverantwortlichen:** beliebte, noch nie gelesene Projekte (ab 1.000 Installationen), dann neue Projekte der letzten 30 Tage, dann nach Installationen. Erneut gelesen wird nur, wenn sich das Projekt geändert hat oder der Eintrag älter als 90 Tage ist; fehlgeschlagene frühestens nach 1 Tag, leere nach 7 Tagen. Die 90 Tage werden je Projekt um 0 bis 20 Tage verlängert (aus dem Namen abgeleitet), damit nicht alle am selben Tag wieder fällig werden. Erneut gelesen werden höchstens 1.500 Projekte pro Tag (`MAINTAINER_DAILY_CAP`, 0 = ohne Grenze); noch nie gelesene kommen immer zuerst dran und werden von der Grenze nicht gebremst. Ein Ausschlag geänderter Projekte wird so über mehrere Tage abgearbeitet.
 
 **Bei Bremse (429 oder 403):** sofort aufhören zu fragen, 15 Minuten warten, dann doppelt so lang, höchstens 6 Stunden. `Retry-After` gilt als Untergrenze. Das Projekt bleibt in der Warteschlange.
 
