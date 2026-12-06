@@ -1,0 +1,692 @@
+[
+ {
+  "lang": "de",
+  "term": "admin",
+  "expansion": "admin administration"
+ },
+ {
+  "lang": "de",
+  "term": "alias",
+  "expansion": "alias path pathauto"
+ },
+ {
+  "lang": "de",
+  "term": "aliase",
+  "expansion": "alias path pathauto"
+ },
+ {
+  "lang": "de",
+  "term": "analyse",
+  "expansion": "analytics statistics google_analytics matomo"
+ },
+ {
+  "lang": "de",
+  "term": "anmeldung",
+  "expansion": "login user authentication"
+ },
+ {
+  "lang": "de",
+  "term": "authentifizierung",
+  "expansion": "authentication tfa login"
+ },
+ {
+  "lang": "de",
+  "term": "banner",
+  "expansion": "cookie consent banner"
+ },
+ {
+  "lang": "de",
+  "term": "barrierefrei",
+  "expansion": "accessibility a11y"
+ },
+ {
+  "lang": "de",
+  "term": "barrierefreiheit",
+  "expansion": "accessibility a11y editoria11y"
+ },
+ {
+  "lang": "de",
+  "term": "benutzer",
+  "expansion": "user users"
+ },
+ {
+  "lang": "de",
+  "term": "berechtigung",
+  "expansion": "permissions access"
+ },
+ {
+  "lang": "de",
+  "term": "berechtigungen",
+  "expansion": "permissions access"
+ },
+ {
+  "lang": "de",
+  "term": "bezahlung",
+  "expansion": "payment commerce"
+ },
+ {
+  "lang": "de",
+  "term": "bild",
+  "expansion": "image"
+ },
+ {
+  "lang": "de",
+  "term": "bilder",
+  "expansion": "image images"
+ },
+ {
+  "lang": "de",
+  "term": "bildoptimierung",
+  "expansion": "image optimize"
+ },
+ {
+  "lang": "de",
+  "term": "bot",
+  "expansion": "captcha honeypot"
+ },
+ {
+  "lang": "de",
+  "term": "cache",
+  "expansion": "cache performance"
+ },
+ {
+  "lang": "de",
+  "term": "cookie",
+  "expansion": "cookie consent"
+ },
+ {
+  "lang": "de",
+  "term": "cookies",
+  "expansion": "cookie consent"
+ },
+ {
+  "lang": "de",
+  "term": "datei",
+  "expansion": "file media"
+ },
+ {
+  "lang": "de",
+  "term": "dateien",
+  "expansion": "file files media"
+ },
+ {
+  "lang": "de",
+  "term": "datenschutz",
+  "expansion": "gdpr privacy cookie consent"
+ },
+ {
+  "lang": "de",
+  "term": "datensicherung",
+  "expansion": "backup migrate"
+ },
+ {
+  "lang": "de",
+  "term": "datum",
+  "expansion": "date"
+ },
+ {
+  "lang": "de",
+  "term": "debug",
+  "expansion": "devel debug"
+ },
+ {
+  "lang": "de",
+  "term": "design",
+  "expansion": "theme design"
+ },
+ {
+  "lang": "de",
+  "term": "dsgvo",
+  "expansion": "gdpr privacy cookie consent"
+ },
+ {
+  "lang": "de",
+  "term": "e-mail",
+  "expansion": "mail email smtp"
+ },
+ {
+  "lang": "de",
+  "term": "editor",
+  "expansion": "ckeditor editor"
+ },
+ {
+  "lang": "de",
+  "term": "einwilligung",
+  "expansion": "consent cookie gdpr"
+ },
+ {
+  "lang": "de",
+  "term": "email",
+  "expansion": "mail email smtp"
+ },
+ {
+  "lang": "de",
+  "term": "entwickler",
+  "expansion": "devel developer"
+ },
+ {
+  "lang": "de",
+  "term": "export",
+  "expansion": "export csv"
+ },
+ {
+  "lang": "de",
+  "term": "exportieren",
+  "expansion": "export csv"
+ },
+ {
+  "lang": "de",
+  "term": "facebook",
+  "expansion": "facebook social"
+ },
+ {
+  "lang": "de",
+  "term": "faktor",
+  "expansion": "two factor tfa"
+ },
+ {
+  "lang": "de",
+  "term": "fehlerprotokoll",
+  "expansion": "log logging dblog"
+ },
+ {
+  "lang": "de",
+  "term": "feld",
+  "expansion": "field"
+ },
+ {
+  "lang": "de",
+  "term": "felder",
+  "expansion": "field fields"
+ },
+ {
+  "lang": "de",
+  "term": "filter",
+  "expansion": "filter facets views"
+ },
+ {
+  "lang": "de",
+  "term": "firewall",
+  "expansion": "security firewall"
+ },
+ {
+  "lang": "de",
+  "term": "formular",
+  "expansion": "webform form"
+ },
+ {
+  "lang": "de",
+  "term": "formulare",
+  "expansion": "webform form"
+ },
+ {
+  "lang": "de",
+  "term": "freigabe",
+  "expansion": "workflow moderation review"
+ },
+ {
+  "lang": "de",
+  "term": "galerie",
+  "expansion": "gallery slideshow"
+ },
+ {
+  "lang": "de",
+  "term": "geschwindigkeit",
+  "expansion": "performance speed cache"
+ },
+ {
+  "lang": "de",
+  "term": "hinweis",
+  "expansion": "notice banner"
+ },
+ {
+  "lang": "de",
+  "term": "hochladen",
+  "expansion": "upload file"
+ },
+ {
+  "lang": "de",
+  "term": "import",
+  "expansion": "migrate import feeds"
+ },
+ {
+  "lang": "de",
+  "term": "importieren",
+  "expansion": "migrate import feeds"
+ },
+ {
+  "lang": "de",
+  "term": "inhaltstyp",
+  "expansion": "content type"
+ },
+ {
+  "lang": "de",
+  "term": "inhaltstypen",
+  "expansion": "content type"
+ },
+ {
+  "lang": "de",
+  "term": "kalender",
+  "expansion": "calendar date"
+ },
+ {
+  "lang": "de",
+  "term": "karte",
+  "expansion": "map leaflet geofield"
+ },
+ {
+  "lang": "de",
+  "term": "karten",
+  "expansion": "map leaflet geofield"
+ },
+ {
+  "lang": "de",
+  "term": "kennwort",
+  "expansion": "password"
+ },
+ {
+  "lang": "de",
+  "term": "kommentar",
+  "expansion": "comment comments"
+ },
+ {
+  "lang": "de",
+  "term": "kommentare",
+  "expansion": "comment comments"
+ },
+ {
+  "lang": "de",
+  "term": "komprimieren",
+  "expansion": "compress optimize"
+ },
+ {
+  "lang": "de",
+  "term": "kontaktformular",
+  "expansion": "webform contact form"
+ },
+ {
+  "lang": "de",
+  "term": "landkarte",
+  "expansion": "map leaflet geofield"
+ },
+ {
+  "lang": "de",
+  "term": "layout",
+  "expansion": "layout builder layout_builder"
+ },
+ {
+  "lang": "de",
+  "term": "leistung",
+  "expansion": "performance cache"
+ },
+ {
+  "lang": "de",
+  "term": "logging",
+  "expansion": "log logging"
+ },
+ {
+  "lang": "de",
+  "term": "login",
+  "expansion": "login user"
+ },
+ {
+  "lang": "de",
+  "term": "mail",
+  "expansion": "mail email smtp"
+ },
+ {
+  "lang": "de",
+  "term": "medien",
+  "expansion": "media"
+ },
+ {
+  "lang": "de",
+  "term": "medienbibliothek",
+  "expansion": "media library"
+ },
+ {
+  "lang": "de",
+  "term": "mehrsprachig",
+  "expansion": "multilingual translation language"
+ },
+ {
+  "lang": "de",
+  "term": "mehrsprachigkeit",
+  "expansion": "multilingual translation language"
+ },
+ {
+  "lang": "de",
+  "term": "menu",
+  "expansion": "menu"
+ },
+ {
+  "lang": "de",
+  "term": "menü",
+  "expansion": "menu"
+ },
+ {
+  "lang": "de",
+  "term": "navigation",
+  "expansion": "menu navigation"
+ },
+ {
+  "lang": "de",
+  "term": "newsletter",
+  "expansion": "newsletter simplenews mailchimp"
+ },
+ {
+  "lang": "de",
+  "term": "nutzer",
+  "expansion": "user users"
+ },
+ {
+  "lang": "de",
+  "term": "optimieren",
+  "expansion": "optimize"
+ },
+ {
+  "lang": "de",
+  "term": "passwort",
+  "expansion": "password"
+ },
+ {
+  "lang": "de",
+  "term": "pfad",
+  "expansion": "path pathauto"
+ },
+ {
+  "lang": "de",
+  "term": "pfade",
+  "expansion": "path pathauto"
+ },
+ {
+  "lang": "de",
+  "term": "planen",
+  "expansion": "scheduler schedule"
+ },
+ {
+  "lang": "de",
+  "term": "protokoll",
+  "expansion": "log logging dblog"
+ },
+ {
+  "lang": "de",
+  "term": "rechte",
+  "expansion": "permissions access"
+ },
+ {
+  "lang": "de",
+  "term": "revision",
+  "expansion": "revision revisions"
+ },
+ {
+  "lang": "de",
+  "term": "rolle",
+  "expansion": "role permissions"
+ },
+ {
+  "lang": "de",
+  "term": "rollen",
+  "expansion": "roles role permissions"
+ },
+ {
+  "lang": "de",
+  "term": "schnell",
+  "expansion": "performance speed"
+ },
+ {
+  "lang": "de",
+  "term": "seitenlayout",
+  "expansion": "layout builder"
+ },
+ {
+  "lang": "de",
+  "term": "shop",
+  "expansion": "commerce ecommerce"
+ },
+ {
+  "lang": "de",
+  "term": "sicherheit",
+  "expansion": "security"
+ },
+ {
+  "lang": "de",
+  "term": "sicherheitslücke",
+  "expansion": "security"
+ },
+ {
+  "lang": "de",
+  "term": "sichern",
+  "expansion": "backup"
+ },
+ {
+  "lang": "de",
+  "term": "sicherung",
+  "expansion": "backup migrate"
+ },
+ {
+  "lang": "de",
+  "term": "sitemap",
+  "expansion": "simple_sitemap xmlsitemap sitemap"
+ },
+ {
+  "lang": "de",
+  "term": "social",
+  "expansion": "social media share"
+ },
+ {
+  "lang": "de",
+  "term": "spam",
+  "expansion": "captcha honeypot recaptcha spam"
+ },
+ {
+  "lang": "de",
+  "term": "spam-schutz",
+  "expansion": "captcha honeypot spam"
+ },
+ {
+  "lang": "de",
+  "term": "spamschutz",
+  "expansion": "captcha honeypot recaptcha spam"
+ },
+ {
+  "lang": "de",
+  "term": "sprache",
+  "expansion": "language multilingual"
+ },
+ {
+  "lang": "de",
+  "term": "sprachen",
+  "expansion": "language multilingual"
+ },
+ {
+  "lang": "de",
+  "term": "statistik",
+  "expansion": "analytics statistics"
+ },
+ {
+  "lang": "de",
+  "term": "suche",
+  "expansion": "search search_api"
+ },
+ {
+  "lang": "de",
+  "term": "suchen",
+  "expansion": "search"
+ },
+ {
+  "lang": "de",
+  "term": "suchindex",
+  "expansion": "search_api index"
+ },
+ {
+  "lang": "de",
+  "term": "suchmaschine",
+  "expansion": "seo metatag sitemap"
+ },
+ {
+  "lang": "de",
+  "term": "suchmaschinenoptimierung",
+  "expansion": "seo metatag sitemap"
+ },
+ {
+  "lang": "de",
+  "term": "teilen",
+  "expansion": "share social"
+ },
+ {
+  "lang": "de",
+  "term": "termin",
+  "expansion": "calendar event date"
+ },
+ {
+  "lang": "de",
+  "term": "termine",
+  "expansion": "calendar event date"
+ },
+ {
+  "lang": "de",
+  "term": "testen",
+  "expansion": "devel testing"
+ },
+ {
+  "lang": "de",
+  "term": "texteditor",
+  "expansion": "ckeditor editor wysiwyg"
+ },
+ {
+  "lang": "de",
+  "term": "themes",
+  "expansion": "theme"
+ },
+ {
+  "lang": "de",
+  "term": "tracking",
+  "expansion": "analytics tracking matomo google_analytics"
+ },
+ {
+  "lang": "de",
+  "term": "uebersetzung",
+  "expansion": "translation multilingual language"
+ },
+ {
+  "lang": "de",
+  "term": "umfrage",
+  "expansion": "webform survey poll"
+ },
+ {
+  "lang": "de",
+  "term": "umfragen",
+  "expansion": "webform survey poll"
+ },
+ {
+  "lang": "de",
+  "term": "umleitung",
+  "expansion": "redirect"
+ },
+ {
+  "lang": "de",
+  "term": "url",
+  "expansion": "url path alias pathauto"
+ },
+ {
+  "lang": "de",
+  "term": "versionen",
+  "expansion": "revision revisions"
+ },
+ {
+  "lang": "de",
+  "term": "verwaltung",
+  "expansion": "admin administration"
+ },
+ {
+  "lang": "de",
+  "term": "verwaltungsmenü",
+  "expansion": "admin_toolbar toolbar menu"
+ },
+ {
+  "lang": "de",
+  "term": "veröffentlichen",
+  "expansion": "publish scheduler workflow"
+ },
+ {
+  "lang": "de",
+  "term": "video",
+  "expansion": "video media oembed"
+ },
+ {
+  "lang": "de",
+  "term": "videos",
+  "expansion": "video media oembed"
+ },
+ {
+  "lang": "de",
+  "term": "vorlage",
+  "expansion": "template theme"
+ },
+ {
+  "lang": "de",
+  "term": "vorlagen",
+  "expansion": "template theme"
+ },
+ {
+  "lang": "de",
+  "term": "warenkorb",
+  "expansion": "commerce cart"
+ },
+ {
+  "lang": "de",
+  "term": "weiterleitung",
+  "expansion": "redirect"
+ },
+ {
+  "lang": "de",
+  "term": "weiterleitungen",
+  "expansion": "redirect"
+ },
+ {
+  "lang": "de",
+  "term": "wiederherstellen",
+  "expansion": "restore backup"
+ },
+ {
+  "lang": "de",
+  "term": "workflow",
+  "expansion": "workflow content_moderation"
+ },
+ {
+  "lang": "de",
+  "term": "wysiwyg",
+  "expansion": "ckeditor editor"
+ },
+ {
+  "lang": "de",
+  "term": "zahlung",
+  "expansion": "payment commerce"
+ },
+ {
+  "lang": "de",
+  "term": "zeitplan",
+  "expansion": "scheduler schedule cron"
+ },
+ {
+  "lang": "de",
+  "term": "zugaenglichkeit",
+  "expansion": "accessibility"
+ },
+ {
+  "lang": "de",
+  "term": "zwei",
+  "expansion": "two factor tfa"
+ },
+ {
+  "lang": "de",
+  "term": "übersetzung",
+  "expansion": "translation multilingual language"
+ },
+ {
+  "lang": "de",
+  "term": "übersetzungen",
+  "expansion": "translation multilingual language"
+ }
+]

@@ -1,0 +1,36 @@
+# Drupal CMS + pb_localizer als echter Verbraucher des Translation Hub.
+#
+# `tls` spielt https://pb.drupaltutorials.de nach (selbstsigniertes Zertifikat) und leitet an
+# den lokalen Hub weiter (Port 5173 = Client-Container mit nginx → so wie auf dem Live-Server).
+# pb_localizer ruft immer https://pb.drupaltutorials.de auf – Drupal landet dank Netzwerk-Alias
+# am lokalen Hub. Mit HUB_ALIAS=aus (siehe hub-live.sh) fällt der Alias weg → Drupal spricht
+# mit dem ECHTEN Live-Hub (nur lesende GET-Anfragen).
+services:
+  drupal:
+    build: .
+    ports:
+      - "8088:80"
+    volumes:
+      - ./certs/hub.crt:/usr/local/share/ca-certificates/hub-local.crt:ro
+      - sites:/opt/cms/web/sites
+    command: >
+      sh -c "update-ca-certificates >/dev/null 2>&1; apache2-foreground"
+    networks:
+      - default
+    depends_on:
+      - tls
+
+  tls:
+    image: nginx:alpine
+    volumes:
+      - ./nginx-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      default:
+        aliases:
+          - ${HUB_ALIAS:-pb.drupaltutorials.de}
+
+volumes:
+  sites:

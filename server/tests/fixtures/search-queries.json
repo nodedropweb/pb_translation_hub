@@ -1,0 +1,458 @@
+[
+ {
+  "q": "pathauto",
+  "ok": [
+   "pathauto"
+  ]
+ },
+ {
+  "q": "admin toolbar",
+  "ok": [
+   "admin_toolbar"
+  ]
+ },
+ {
+  "q": "webform",
+  "ok": [
+   "webform"
+  ]
+ },
+ {
+  "q": "contact form",
+  "ok": [
+   "webform",
+   "contact_storage",
+   "contact_block",
+   "contact_emails"
+  ]
+ },
+ {
+  "q": "cookie consent",
+  "ok": [
+   "eu_cookie_compliance",
+   "klaro",
+   "cookies",
+   "cookiebot"
+  ]
+ },
+ {
+  "q": "gdpr",
+  "ok": [
+   "eu_cookie_compliance",
+   "gdpr",
+   "klaro",
+   "gdpr_compliance"
+  ]
+ },
+ {
+  "q": "seo",
+  "ok": [
+   "metatag",
+   "simple_sitemap",
+   "pathauto",
+   "redirect",
+   "seo_checklist",
+   "yoast_seo"
+  ]
+ },
+ {
+  "q": "sitemap",
+  "ok": [
+   "simple_sitemap",
+   "xmlsitemap"
+  ]
+ },
+ {
+  "q": "xml sitemap",
+  "ok": [
+   "simple_sitemap",
+   "xmlsitemap"
+  ]
+ },
+ {
+  "q": "redirect",
+  "ok": [
+   "redirect"
+  ]
+ },
+ {
+  "q": "views bulk operations",
+  "ok": [
+   "views_bulk_operations"
+  ]
+ },
+ {
+  "q": "paragraphs",
+  "ok": [
+   "paragraphs"
+  ]
+ },
+ {
+  "q": "captcha",
+  "ok": [
+   "captcha",
+   "recaptcha",
+   "recaptcha_v3",
+   "turnstile"
+  ]
+ },
+ {
+  "q": "backup",
+  "ok": [
+   "backup_migrate"
+  ]
+ },
+ {
+  "q": "search api",
+  "ok": [
+   "search_api"
+  ]
+ },
+ {
+  "q": "layout builder",
+  "ok": [
+   "layout_builder_restrictions",
+   "layout_builder_modal",
+   "layout_builder_styles",
+   "layout_paragraphs",
+   "layout_builder_iframe_modal",
+   "layout_builder_browser",
+   "layout_builder_base"
+  ]
+ },
+ {
+  "q": "upgrade status",
+  "ok": [
+   "upgrade_status"
+  ]
+ },
+ {
+  "q": "entity reference revisions",
+  "ok": [
+   "entity_reference_revisions"
+  ]
+ },
+ {
+  "q": "ctools",
+  "ok": [
+   "ctools"
+  ]
+ },
+ {
+  "q": "token",
+  "ok": [
+   "token"
+  ]
+ },
+ {
+  "q": "metatag",
+  "ok": [
+   "metatag"
+  ]
+ },
+ {
+  "q": "commerce",
+  "ok": [
+   "commerce"
+  ]
+ },
+ {
+  "q": "domain access",
+  "ok": [
+   "domain"
+  ]
+ },
+ {
+  "q": "devel",
+  "ok": [
+   "devel"
+  ]
+ },
+ {
+  "q": "gin",
+  "ok": [
+   "gin",
+   "gin_toolbar",
+   "gin_login",
+   "gin_lb"
+  ]
+ },
+ {
+  "q": "two factor authentication",
+  "ok": [
+   "tfa",
+   "two_factor",
+   "ga_login",
+   "webauthn"
+  ]
+ },
+ {
+  "q": "image optimize",
+  "ok": [
+   "imageapi_optimize",
+   "image_optimize",
+   "imageapi_optimize_webp",
+   "imageoptimize"
+  ]
+ },
+ {
+  "q": "social media share buttons",
+  "ok": [
+   "social_media",
+   "addtoany",
+   "easy_social",
+   "social_share"
+  ]
+ },
+ {
+  "q": "editor accessibility checker",
+  "ok": [
+   "editoria11y",
+   "ckeditor_accessibility_checker",
+   "ckeditor5_a11y_checker",
+   "a11y_autocomplete"
+  ]
+ },
+ {
+  "q": "pdf",
+  "ok": [
+   "entity_print",
+   "pdf",
+   "pdf_reader",
+   "print",
+   "pdf_generator"
+  ]
+ },
+ {
+  "q": "Kontaktformular",
+  "lang": "de",
+  "ok": [
+   "webform",
+   "contact_storage",
+   "contact_block",
+   "contact_emails",
+   "contact_formatter"
+  ]
+ },
+ {
+  "q": "Formulare erstellen",
+  "lang": "de",
+  "ok": [
+   "webform",
+   "contact_storage",
+   "form_builder",
+   "entityform"
+  ]
+ },
+ {
+  "q": "Weiterleitungen",
+  "lang": "de",
+  "ok": [
+   "redirect",
+   "path_redirect_import",
+   "redirect_404",
+   "rdf_redirect"
+  ]
+ },
+ {
+  "q": "Cookie Hinweis",
+  "lang": "de",
+  "ok": [
+   "eu_cookie_compliance",
+   "klaro",
+   "cookies",
+   "cookie_consent_banner",
+   "cookiebot"
+  ]
+ },
+ {
+  "q": "Datenschutz",
+  "lang": "de",
+  "ok": [
+   "eu_cookie_compliance",
+   "gdpr",
+   "klaro",
+   "gdpr_compliance",
+   "privacy_policy",
+   "concord_cookie_consent",
+   "cookie_consent_notice",
+   "civicccookiecontrol",
+   "cookie_consent_notice_by_cookieyes"
+  ]
+ },
+ {
+  "q": "Sitemap",
+  "lang": "de",
+  "ok": [
+   "simple_sitemap",
+   "xmlsitemap",
+   "sitemap"
+  ]
+ },
+ {
+  "q": "Suchmaschinenoptimierung",
+  "lang": "de",
+  "ok": [
+   "metatag",
+   "simple_sitemap",
+   "pathauto",
+   "redirect",
+   "seo_checklist",
+   "yoast_seo"
+  ]
+ },
+ {
+  "q": "Datensicherung",
+  "lang": "de",
+  "ok": [
+   "backup_migrate"
+  ]
+ },
+ {
+  "q": "Bilder optimieren",
+  "lang": "de",
+  "ok": [
+   "imageapi_optimize",
+   "image_optimize",
+   "imageapi_optimize_webp",
+   "imageoptimize",
+   "image_style_warmer"
+  ]
+ },
+ {
+  "q": "Barrierefreiheit",
+  "lang": "de",
+  "ok": [
+   "editoria11y",
+   "ckeditor_accessibility_checker",
+   "ckeditor5_a11y_checker",
+   "a11y",
+   "accessibility",
+   "accessibility_widget",
+   "ai_editoria11y",
+   "localgov_editoria11y"
+  ]
+ },
+ {
+  "q": "Zwei-Faktor-Authentifizierung",
+  "lang": "de",
+  "ok": [
+   "tfa",
+   "two_factor",
+   "ga_login",
+   "webauthn",
+   "mfa"
+  ]
+ },
+ {
+  "q": "Spamschutz",
+  "lang": "de",
+  "ok": [
+   "captcha",
+   "recaptcha",
+   "recaptcha_v3",
+   "honeypot",
+   "antibot",
+   "turnstile"
+  ]
+ },
+ {
+  "q": "Mehrsprachigkeit",
+  "lang": "de",
+  "ok": [
+   "language_hierarchy",
+   "lingotek",
+   "tmgmt",
+   "config_translation",
+   "language_selection",
+   "entity_translation",
+   "content_translation",
+   "translation_management",
+   "tmgmt_deepl",
+   "lang_dropdown"
+  ]
+ },
+ {
+  "q": "Benutzerrollen",
+  "lang": "de",
+  "ok": [
+   "role_delegation",
+   "roleassign",
+   "masquerade",
+   "administerusersbyrole",
+   "role_expire",
+   "rolehat",
+   "user_role_expire",
+   "permissions_by_term",
+   "role_watchdog"
+  ]
+ },
+ {
+  "q": "Verwaltungsmenü",
+  "lang": "de",
+  "ok": [
+   "admin_toolbar",
+   "gin_toolbar",
+   "navigation",
+   "toolbar_menu",
+   "admin_menu"
+  ]
+ },
+ {
+  "q": "Newsletter",
+  "lang": "de",
+  "ok": [
+   "simplenews",
+   "mailchimp",
+   "newsletter",
+   "sendgrid_integration",
+   "mautic"
+  ]
+ },
+ {
+  "q": "Online Shop",
+  "lang": "de",
+  "ok": [
+   "commerce",
+   "ubercart",
+   "commerce_cart",
+   "commerce_shipping",
+   "commerce_product"
+  ]
+ },
+ {
+  "q": "Karte einbinden",
+  "lang": "de",
+  "ok": [
+   "leaflet",
+   "geofield",
+   "geolocation",
+   "openlayers",
+   "gmap"
+  ]
+ },
+ {
+  "q": "Fehlerprotokoll",
+  "lang": "de",
+  "ok": [
+   "dblog",
+   "logging_alerts",
+   "monolog",
+   "filelog",
+   "syslog",
+   "logging",
+   "error_log"
+  ]
+ },
+ {
+  "q": "URL Aliase",
+  "lang": "de",
+  "ok": [
+   "pathauto",
+   "path",
+   "redirect",
+   "path_alias_xt",
+   "pathauto_persist"
+  ]
+ }
+]

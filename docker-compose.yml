@@ -1,0 +1,60 @@
+services:
+  db:
+    image: mariadb:11.8
+    # Der Standard-Buffer-Pool (128 MB) ist deutlich kleiner als die Daten (~500 MB
+    # inkl. JSON-Blobs) → ständiges Nachladen von der Platte. 1 GB hält alles im RAM.
+    command: ["--innodb-buffer-pool-size=1G"]
+    environment:
+      MYSQL_ROOT_PASSWORD: drupal_root
+      MYSQL_DATABASE: pb_translation_hub
+      MYSQL_USER: pb_hub
+      MYSQL_PASSWORD: drupal
+    volumes:
+      - db_data:/var/lib/mysql
+      # Beim ersten Start (leeres Volume) wird der Export automatisch eingespielt.
+      - ./server/data/db_export.sql.gz:/docker-entrypoint-initdb.d/db_export.sql.gz:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ./server
+    env_file:
+      - ./server/.env
+    environment:
+      - DB_HOST=db
+      - PORT=9901
+    volumes:
+      - ./server/data:/app/data
+      - ./server/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Rechtschreib-/Grammatikprüfung für den Review-Editor. Java steckt im Image; der Dienst ist nur
+  # intern erreichbar (kein ports:). Der Hub-Server spricht ihn unter http://languagetool:8010 an.
+  languagetool:
+    image: erikvl87/languagetool:latest
+    environment:
+      - Java_Xms=512m
+      - Java_Xmx=1536m
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./web_client
+    ports:
+      # Exposes the frontend + proxy API on port 5173.
+      - "5173:80"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  db_data:

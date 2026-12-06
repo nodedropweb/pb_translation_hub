@@ -1,0 +1,466 @@
+/*
+ * Glas-Komponenten. Nur transform/opacity werden animiert — niemals
+ * backdrop-filter, Maße oder Layout (siehe DESIGN.md). Maximal 3 geblurrte
+ * Ebenen übereinander, sonst bricht die Performance ein.
+ */
+
+/* ── Reset / Basis ─────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	background: var(--bg-primary);
+	color: var(--text-primary);
+	font-family: var(--font-body);
+	font-size: 1rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-heading);
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	margin: 0;
+	color: var(--text-primary);
+}
+h1 {
+	font-size: clamp(2rem, 4vw, 3.25rem);
+	font-weight: 800;
+}
+h2 {
+	font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+	font-weight: 700;
+}
+h3 {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+p {
+	margin: 0;
+	color: var(--text-secondary);
+}
+a {
+	color: var(--accent-primary);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent-primary);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+/* Icons: Linie, 1.5px, erben die Textfarbe — keine Boxen/Container */
+.icon {
+	width: 20px;
+	height: 20px;
+	stroke-width: 1.5;
+	flex: none;
+}
+.icon-sm {
+	width: 16px;
+	height: 16px;
+}
+
+/* ── Glas ──────────────────────────────────────────────────────────────────── */
+.glass {
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-lg);
+	box-shadow:
+		var(--glass-specular),
+		var(--glass-shadow);
+}
+
+.glass-card {
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-lg);
+	box-shadow:
+		var(--glass-specular),
+		var(--glass-shadow);
+	padding: 1.5rem;
+	position: relative;
+	transition:
+		background 0.25s ease,
+		border-color 0.25s ease,
+		box-shadow 0.25s ease,
+		transform 0.25s var(--ease-spring);
+}
+.glass-card.interactive:hover {
+	background: var(--glass-bg-hover);
+	border-color: var(--glass-border-hover);
+	box-shadow:
+		var(--glass-specular),
+		var(--glass-shadow-hover);
+	transform: translateY(-3px);
+}
+
+/* Navigation: nur Border-bottom, kein Schlagschatten */
+.glass-nav {
+	background: rgba(255, 255, 255, 0.06);
+	-webkit-backdrop-filter: blur(24px) saturate(180%);
+	backdrop-filter: blur(24px) saturate(180%);
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Kontextmenü / Dropdown: stärkerer Blur */
+.glass-menu {
+	background: rgba(255, 255, 255, 0.1);
+	-webkit-backdrop-filter: blur(28px) saturate(200%);
+	backdrop-filter: blur(28px) saturate(200%);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: var(--radius-lg);
+	box-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.18) inset,
+		0 20px 60px rgba(0, 0, 0, 0.4);
+	overflow: hidden;
+	min-width: 220px;
+}
+
+/* ── Buttons: primär = SOLID (nicht Glas), sekundär = Glas-Pille ───────────── */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	padding: 0.6rem 1.4rem;
+	border-radius: var(--radius-pill);
+	font: 600 0.95rem var(--font-body);
+	cursor: pointer;
+	border: 1px solid transparent;
+	transition:
+		transform 0.18s var(--ease-spring),
+		filter 0.18s ease,
+		background 0.2s ease,
+		border-color 0.2s ease;
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.btn:active:not(:disabled) {
+	transform: translateY(1px) scale(0.97);
+	transition-duration: 0.08s;
+}
+
+.btn-primary {
+	background: var(--accent-primary);
+	color: var(--on-accent);
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.btn-primary:hover:not(:disabled) {
+	transform: translateY(-2px);
+	filter: brightness(1.08);
+}
+
+.btn-glass {
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	border-color: var(--glass-border);
+	color: var(--text-primary);
+	font-weight: 500;
+	box-shadow: var(--glass-specular);
+}
+.btn-glass:hover:not(:disabled) {
+	background: var(--glass-bg-hover);
+	border-color: var(--glass-border-hover);
+	transform: translateY(-2px);
+}
+
+.btn-ghost {
+	background: transparent;
+	color: var(--text-secondary);
+	font-weight: 500;
+}
+.btn-ghost:hover:not(:disabled) {
+	background: var(--glass-bg);
+	color: var(--text-primary);
+}
+
+.btn-icon {
+	padding: 0;
+	width: 44px;
+}
+
+/* ── Eingaben: Pillenform, Glas, Fokus-Ring ────────────────────────────────── */
+.input {
+	width: 100%;
+	min-height: 44px;
+	background: rgba(255, 255, 255, 0.06);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-pill);
+	color: var(--text-primary);
+	font: 400 1rem var(--font-body);
+	padding: 0.65rem 1.25rem;
+	outline: none;
+	transition:
+		background 0.2s,
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+.input::placeholder {
+	color: var(--text-muted);
+}
+.input:focus {
+	background: rgba(255, 255, 255, 0.1);
+	border-color: rgba(255, 255, 255, 0.3);
+	box-shadow:
+		0 0 0 3px rgba(255, 255, 255, 0.07),
+		var(--glass-specular);
+}
+/* Mehrzeilige Felder: Pille würde Text abschneiden */
+textarea.input {
+	border-radius: var(--radius-md);
+	resize: vertical;
+	line-height: 1.6;
+}
+
+.label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font: 500 0.8rem var(--font-body);
+	letter-spacing: 0.02em;
+	color: var(--text-muted);
+}
+
+/* ── Badges ────────────────────────────────────────────────────────────────── */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.15rem 0.7rem;
+	border-radius: var(--radius-pill);
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid var(--glass-border);
+	font: 500 0.75rem var(--font-body);
+	color: var(--text-secondary);
+	white-space: nowrap;
+}
+.badge[data-status] {
+	color: var(--status);
+}
+.badge[data-status='missing'] {
+	--status: var(--status-missing);
+}
+.badge[data-status='review'] {
+	--status: var(--status-review);
+}
+.badge[data-status='stale'] {
+	--status: var(--status-stale);
+}
+.badge[data-status='released'],
+.badge[data-status='translated'] {
+	--status: var(--status-released);
+}
+
+/* ── Skeleton ──────────────────────────────────────────────────────────────── */
+.skeleton {
+	background: var(--glass-bg);
+	border-radius: var(--radius-md);
+	position: relative;
+	overflow: hidden;
+}
+.skeleton::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		100deg,
+		rgba(255, 255, 255, 0) 20%,
+		rgba(255, 255, 255, 0.08) 50%,
+		rgba(255, 255, 255, 0) 80%
+	);
+	background-size: 200% 100%;
+	animation: skeleton-sweep 1.8s linear infinite;
+}
+@keyframes skeleton-sweep {
+	from {
+		background-position: 200% 0;
+	}
+	to {
+		background-position: -200% 0;
+	}
+}
+
+/* ── Weiche Übergänge ─────────────────────────────────────────────────────── */
+
+/* Seitenübergänge (View Transitions): Hintergrund und Navigationsleiste bleiben stehen, der Inhalt überblendet.
+   Die Namen gelten nur WÄHREND eines Übergangs (layout.svelte setzt html[data-vt]); dauerhaft vergeben würden sie
+   feste Elemente (Burger-Menü, Aktionsleiste) verschieben. */
+html[data-vt] .scene {
+	view-transition-name: pb-bg;
+}
+html[data-vt] .glass-nav {
+	view-transition-name: pb-nav;
+}
+html[data-vt] .titles h2 {
+	view-transition-name: mod-title;
+}
+::view-transition-group(pb-bg),
+::view-transition-group(pb-nav) {
+	animation-duration: 0s;
+}
+::view-transition-old(pb-bg),
+::view-transition-old(pb-nav) {
+	display: none;
+}
+::view-transition-new(pb-bg),
+::view-transition-new(pb-nav) {
+	animation: none;
+}
+::view-transition-group(mod-title) {
+	animation-duration: 0.32s;
+	animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root) {
+	animation: 130ms ease both pb-vt-out;
+}
+::view-transition-new(root) {
+	animation: 220ms ease 40ms both pb-vt-in;
+}
+/* „Nächster/Vorheriger Fall“: der Inhalt gleitet in Leserichtung */
+html[data-vt='next']::view-transition-old(root) {
+	animation-name: pb-vt-out-left;
+}
+html[data-vt='next']::view-transition-new(root) {
+	animation-name: pb-vt-in-right;
+}
+html[data-vt='prev']::view-transition-old(root) {
+	animation-name: pb-vt-out-right;
+}
+html[data-vt='prev']::view-transition-new(root) {
+	animation-name: pb-vt-in-left;
+}
+@keyframes pb-vt-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes pb-vt-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes pb-vt-out-left {
+	to {
+		opacity: 0;
+		transform: translateX(-24px);
+	}
+}
+@keyframes pb-vt-in-right {
+	from {
+		opacity: 0;
+		transform: translateX(24px);
+	}
+}
+@keyframes pb-vt-out-right {
+	to {
+		opacity: 0;
+		transform: translateX(24px);
+	}
+}
+@keyframes pb-vt-in-left {
+	from {
+		opacity: 0;
+		transform: translateX(-24px);
+	}
+}
+
+/* Einblenden von Inhalten, die nach dem Laden erscheinen (Skelett → Inhalt, nachgeladene Listeneinträge).
+   Nur Deckkraft für Container (ein transform würde feste Kinder verschieben); Karten gleiten zusätzlich leicht hoch. */
+@keyframes pb-enter {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes pb-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+.page > * {
+	animation: pb-enter 0.28s ease backwards;
+}
+.page > *:nth-child(2) {
+	animation-delay: 40ms;
+}
+.page > *:nth-child(3) {
+	animation-delay: 80ms;
+}
+.page > *:nth-child(n + 4) {
+	animation-delay: 120ms;
+}
+.rise {
+	animation: pb-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+/* Schalter „Animationen aus“ (Einstellungen) bzw. „weniger Bewegung“ im System: alles ohne Bewegung */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+	animation-duration: 0.01ms !important;
+	animation-delay: 0s !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.01ms !important;
+}
+
+/* ── Barrierefreiheit: Rückfallebenen ──────────────────────────────────────── */
+@supports not (backdrop-filter: blur(1px)) {
+	.glass,
+	.glass-card,
+	.glass-nav,
+	.glass-menu,
+	.btn-glass,
+	.input {
+		background: var(--glass-solid-fallback);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.glass,
+	.glass-card,
+	.glass-nav,
+	.glass-menu,
+	.btn-glass,
+	.input {
+		background: var(--glass-solid-fallback);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

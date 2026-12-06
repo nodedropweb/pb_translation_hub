@@ -1,0 +1,5 @@
+# Nur lokal: Der Flutter-Client nutzt auf localhost direkt Port 9901 (siehe ApiClient.baseUrl).
+services:
+  server:
+    ports:
+      - "9901:9901"

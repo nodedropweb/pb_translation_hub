@@ -1,0 +1,23 @@
+== Kategorien-Sync
+de: {"success":true,"count":23}
+Kategorien in Drupal (de): 23
+  01df2105-2397-4a0e-b34c-80da1c3b1208 => Suchmaschinenoptimierung (SEO)
+  086cebcf-200f-4c34-886e-f9921919b292 => Entwicklerwerkzeuge
+  0cd80c8e-5c20-43a8-aa3e-ec701007d443 => E-Commerce
+  24830916-5c07-4446-89de-960915f87bf6 => Zugriffskontrolle
+  3322058a-a158-4806-ac5b-9bcabc95edac => Integrationen
+
+== Module (de)
+admin_toolbar | Admin Toolbar [HUB:de] | Verbessert das standardmäßige Verwaltungs-Toolbar-Menü, indem es in ein Dropdown-Menü umge
+metatag | Metatag [HUB:de] | Ermöglicht die Erstellung von Meta-Tags für Website-Inhalte, von einfacheren Tags wie „des
+pathauto | Pathauto [HUB:de] | Erstellen Sie automatisch URL-Aliase für beliebige Entitäten (z. B. Inhalte und Begriffe).
+token | Token [HUB:de] | Stellt Platzhaltervariablen (Token) und eine Oberfläche zum Durchsuchen der verfügbaren To
+webform | Webform [HUB:de] | Erstellen Sie Formulare, um Daten von Website-Besuchern zu sammeln. Erstellen Sie alles, v
+
+== Kategorien an den Modulen
+01df2105-2397-4a0e-b34c-80da1c3b1208 => Suchmaschinenoptimierung (SEO)
+086cebcf-200f-4c34-886e-f9921919b292 => Entwicklerwerkzeuge
+3322058a-a158-4806-ac5b-9bcabc95edac => Integrationen
+7c5db130-79b8-4130-a09c-c197333e7d13 => Beteiligung der Nutzer
+81212413-80b0-44d6-84fb-9078baa7ab25 => Automatisierung
+abf23828-f269-4d39-8589-b731209eb154 => Verwaltungswerkzeuge

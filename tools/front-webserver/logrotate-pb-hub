@@ -1,0 +1,22 @@
+# Löschregel für die Protokolle des Hubs. Nach /etc/logrotate.d/pb-hub kopieren.
+#
+# Die Protokolle liegen in einem eigenen Unterordner, damit die allgemeine Regel für /var/log/nginx/*.log sie
+# nicht auch erfasst (sonst gälten deren 14 Tage, und logrotate meldet doppelte Einträge).
+#
+# Täglich eine neue Datei, sechs alte bleiben: Zusammen mit der laufenden sind es höchstens sieben Tage.
+# "ifempty" ist Absicht: Auch an Tagen ohne Einträge rückt alles weiter, sonst blieben alte Dateien liegen.
+/var/log/nginx/pb-hub/*.log {
+    daily
+    rotate 6
+    maxage 7
+    ifempty
+    missingok
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        # nginx anweisen, die Dateien neu zu öffnen.
+        [ ! -s /run/nginx.pid ] || kill -USR1 "$(cat /run/nginx.pid)"
+    endscript
+}
