@@ -19,7 +19,9 @@ CHAPTERS = [
     ('01-architecture.md', 'ch01', None), ('02-drupal-org.md', 'ch02', None), ('03-translation.md', 'ch03', None),
     ('04-languages.md', 'ch04', None), ('05-search-store-modules.md', 'ch05', None), ('06-data-api.md', 'ch06', None),
     ('07-operations.md', 'ch07', None), ('08-security.md', 'ch08', None), ('09-collaboration.md', 'ch09', None),
-    ('10-requirements.md', 'ch10', None), ('api-reference.md', 'ch11', 'Appendix: all API routes'),
+    ('10-requirements.md', 'ch10', None),
+    ('11-cloudron.md', 'ch11', None),
+    ('api-reference.md', 'ch12', 'Appendix: all API routes'),
 ]
 IDS = {name: cid for name, cid, _ in CHAPTERS}
 MAGICK = shutil.which('magick') or shutil.which('convert')
@@ -177,7 +179,7 @@ def main():
         label = label or title
         sections_html.append(f'<section aria-labelledby="{cid}">\n{body}<p class="top"><a href="#ch00">Back to the contents</a></p>\n</section>')
         inner = ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for a, t in subs)
-        menu.append(f'<li data-ch="{cid}"><a href="#{cid}">{html.escape(label)}</a>{"<ol>" + inner + "</ol>" if inner and cid != "ch11" else ""}</li>')
+        menu.append(f'<li data-ch="{cid}"><a href="#{cid}">{html.escape(label)}</a>{"<ol>" + inner + "</ol>" if inner and cid != "ch12" else ""}</li>')
     date = re.search(r'As of (\d{1,2} \w+ \d{4})', open(os.path.join(SRC, 'README.md'), encoding='utf-8').read())
     page = f'''<!doctype html>
 <html lang="en">
