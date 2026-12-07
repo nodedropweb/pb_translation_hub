@@ -58,11 +58,26 @@
 			const r = await api.post<{ started: boolean; total?: number; reason?: string }>('/admin/store/docs-translate/start', { langcode: lang, top, redo });
 			if (!r.started) info = t('Es gibt nichts zu übersetzen: Die ausgewählten Module haben schon eine Übersetzung.');
 		});
+	// Deutsch: vorhandene KI-Texte ohne direkte Anrede neu fassen (Richtlinie der deutschen Übersetzung).
+	const open = $derived(status?.coverage?.address ?? 0);
+	let rewriteEstimate = $state<DocsTranslateEstimate | null>(null);
+	const rewriteBody = () => ({ langcode: lang, top, mode: 'rewrite' });
+	const estimateRewrite = () =>
+		act(async () => {
+			rewriteEstimate = await api.post<DocsTranslateEstimate>('/admin/store/docs-translate/estimate', rewriteBody());
+		});
+	const rewrite = () =>
+		act(async () => {
+			const r = await api.post<{ started: boolean }>('/admin/store/docs-translate/start', rewriteBody());
+			if (!r.started) info = t('Kein Modul enthält mehr eine direkte Anrede.');
+		});
+	const money = (e: DocsTranslateEstimate) => (e.cost === null ? t('unbekannt') : `${e.cost.toFixed(2)} USD`);
 	const stop = () => act(() => api.post('/admin/store/docs-translate/stop', {}), t('Wird nach dem aktuellen Modul angehalten.'));
 
 	$effect(() => {
 		lang;
 		estimate = null;
+		rewriteEstimate = null;
 		load();
 	});
 	onMount(() => {
@@ -91,7 +106,7 @@
 			</select>
 		</label>
 		<label>{t('Wie viele Module (die beliebtesten zuerst)')}
-			<input class="input num" type="number" min="1" max="20000" bind:value={top} oninput={() => (estimate = null)} disabled={running} />
+			<input class="input num" type="number" min="1" max="20000" bind:value={top} oninput={() => { estimate = null; rewriteEstimate = null; }} disabled={running} />
 		</label>
 		<label class="check"><input type="checkbox" bind:checked={redo} onchange={() => (estimate = null)} disabled={running} /> {t('Auch schon von der KI übersetzte neu übersetzen')}</label>
 	</div>
@@ -114,6 +129,20 @@
 		<p class="sub" role="status">{t('{n} Module, etwa {i} Token hinein und {o} hinaus. Geschätzte Kosten: {c}.', { n: nf.format(estimate.count), i: nf.format(estimate.inputTokens), o: nf.format(estimate.outputTokens), c: cost })}</p>
 	{/if}
 
+	{#if lang === 'de' && open}
+		<div class="rewrite">
+			<h4>{t('Direkte Anrede entfernen')}</h4>
+			<p class="sub">{t('{n} von der KI übersetzte Module sprechen die Leser direkt an („Sie“, „du“). Die KI stellt nur diese Sätze um; von Hand gespeicherte Texte bleiben unberührt. Es gilt die oben eingestellte Zahl der Module.', { n: nf.format(open) })}</p>
+			<div class="row">
+				<button class="btn btn-glass" onclick={estimateRewrite} disabled={busy || running}><Calculator class="icon-sm" strokeWidth={1.5} /> {t('Kosten schätzen')}</button>
+				<button class="btn btn-primary" onclick={rewrite} disabled={busy || running || !status?.hasKey}><Play class="icon-sm" strokeWidth={1.5} /> {t('Umschreiben')}</button>
+			</div>
+			{#if rewriteEstimate}
+				<p class="sub" role="status">{t('{n} Module, etwa {i} Token hinein und {o} hinaus. Geschätzte Kosten: {c}.', { n: nf.format(rewriteEstimate.count), i: nf.format(rewriteEstimate.inputTokens), o: nf.format(rewriteEstimate.outputTokens), c: money(rewriteEstimate) })}</p>
+			{/if}
+		</div>
+	{/if}
+
 	{#if status && (running || status.job.total > 0)}
 		<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label={t('Fortschritt')}>
 			<div class="fill" style:transform={`scaleX(${pct / 100})`}></div>
@@ -124,7 +153,7 @@
 			{:else if status.job.stopped}
 				{t('Angehalten bei {d} von {n} Modulen. Ein neuer Start macht dort weiter.', { d: nf.format(status.job.done), n: nf.format(status.job.total) })}
 			{:else}
-				{t('Fertig: {t} übersetzt, {f} mit Fehler.', { t: nf.format(status.job.translated), f: nf.format(status.job.failed) })}
+				{t(status.job.mode === 'rewrite' ? 'Fertig: {t} umgeschrieben, {f} mit Fehler.' : 'Fertig: {t} übersetzt, {f} mit Fehler.', { t: nf.format(status.job.translated), f: nf.format(status.job.failed) })}
 			{/if}
 		</p>
 		{#if status.job.error}<p class="msg err" role="alert">{status.job.error}</p>{/if}
@@ -140,6 +169,8 @@
 <style>
 	.box { padding: 1.25rem; margin-bottom: 1.25rem; display: grid; gap: 0.75rem; }
 	h3 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+	.rewrite { display: grid; gap: 0.6rem; border-top: 1px solid var(--glass-border); padding-top: 0.75rem; }
+	h4 { margin: 0; font-size: 0.95rem; }
 	.sub { font-size: 0.85rem; color: var(--text-secondary); margin: 0; max-width: 46rem; }
 	.row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
 	.row label { display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--text-secondary); }

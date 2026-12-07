@@ -10,6 +10,8 @@
  * Dieselbe Auswahl und Schätzung nutzt scripts/translate-agent-docs.js.
  */
 const { translateDoc } = require('./agentDocsTranslate');
+const { rewriteDoc } = require('./agentDocsRewrite');
+const { addressSql } = require('./germanStyle');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAUSE_MS = 300;
@@ -33,6 +35,31 @@ async function listToTranslate(db, { lang, top = 100, names = [], redo = false }
       WHERE ${redo ? "(i.machine_name IS NULL OR i.source = 'ai')" : 'i.machine_name IS NULL'}
       ORDER BY COALESCE(m.installs, 0) DESC, d.machine_name LIMIT ${limit}`, [lang]);
   return rows.map((r) => r.machine_name);
+}
+
+/** Von der KI übersetzte Module, deren Anwendungsfälle noch eine direkte Anrede enthalten (nur Deutsch), beliebteste zuerst. */
+async function listToRewrite(db, { lang, top = 100 }) {
+  if (lang !== 'de') return [];
+  const limit = Math.min(Math.max(parseInt(top, 10) || 100, 1), 20000);
+  const [rows] = await db.execute(
+    `SELECT i.machine_name FROM store_module_docs_i18n i
+       LEFT JOIN store_search_meta m ON m.machine_name = i.machine_name
+      WHERE i.lang = ? AND i.source = 'ai' AND ${addressSql('i.use_cases')}
+      ORDER BY COALESCE(m.installs, 0) DESC, i.machine_name LIMIT ${limit}`, [lang]);
+  return rows.map((r) => r.machine_name);
+}
+
+/** Kostenschätzung fürs Umschreiben: hinein die deutschen Sätze plus Regeln, hinaus etwa dieselben Sätze. */
+async function estimateRewrite(db, list, lang) {
+  const { estimateCost } = require('./aiModels');
+  let chars = 0;
+  for (let i = 0; i < list.length; i += 500) {
+    const part = list.slice(i, i + 500);
+    const [r] = await db.execute(`SELECT COALESCE(SUM(CHAR_LENGTH(use_cases)), 0) AS c FROM store_module_docs_i18n WHERE lang = ? AND machine_name IN (${part.map(() => '?').join(',')})`, [lang, ...part]);
+    chars += Number(r[0].c);
+  }
+  const est = estimateCost(Math.ceil(chars / 4) + list.length * 220, list.length * 220);
+  return { count: list.length, inputTokens: est.inputTokens, outputTokens: est.outputTokens, cost: est.cost, model: est.info && est.info.label };
 }
 
 /** Kostenschätzung für eine Liste: Zeichen der Quelle / 4 ≈ Token (siehe lib/aiModels.estimateCost). */
@@ -69,7 +96,7 @@ function geminiCall(apiKey) {
   };
 }
 
-const idle = () => ({ running: false, lang: null, userId: null, total: 0, done: 0, translated: 0, skippedHuman: 0, failed: 0, current: null, startedAt: null, finishedAt: null, stopped: false, error: null, errors: [] });
+const idle = () => ({ running: false, mode: 'translate', lang: null, userId: null, total: 0, done: 0, translated: 0, skippedHuman: 0, failed: 0, current: null, startedAt: null, finishedAt: null, stopped: false, error: null, errors: [] });
 let job = idle();
 let stopFlag = false;
 
@@ -84,12 +111,12 @@ function stop() {
 /**
  * Startet einen Auftrag im Hintergrund. Gibt false zurück, wenn schon einer läuft.
  * @param {object} db mysql2-Pool
- * @param {object} opts { userId, apiKey, lang, list, call? (zum Testen) }
+ * @param {object} opts { userId, apiKey, lang, list, mode? ('translate' | 'rewrite'), call? (zum Testen) }
  */
-function start(db, { userId, apiKey, lang, list, call = null }) {
+function start(db, { userId, apiKey, lang, list, mode = 'translate', call = null }) {
   if (job.running) return false;
   stopFlag = false;
-  job = { ...idle(), running: true, lang, userId, total: list.length, startedAt: new Date().toISOString() };
+  job = { ...idle(), running: true, mode, lang, userId, total: list.length, startedAt: new Date().toISOString() };
   (async () => {
     try {
       const glossary = await loadGlossary(db, lang);
@@ -99,7 +126,9 @@ function start(db, { userId, apiKey, lang, list, call = null }) {
         if (stopFlag) { job.stopped = true; break; }
         job.current = name;
         try {
-          const result = await translateDoc(db, { name, lang, langName, call: callGemini, glossary, userId });
+          const result = mode === 'rewrite'
+            ? await rewriteDoc(db, { name, lang, call: callGemini, userId })
+            : await translateDoc(db, { name, lang, langName, call: callGemini, glossary, userId });
           if (result === 'translated') job.translated += 1;
           else if (result === 'skipped-human') job.skippedHuman += 1;
         } catch (err) {
@@ -125,4 +154,4 @@ function start(db, { userId, apiKey, lang, list, call = null }) {
   return true;
 }
 
-module.exports = { languageName, listToTranslate, estimateFor, loadGlossary, geminiCall, start, stop, status };
+module.exports = { languageName, listToTranslate, listToRewrite, estimateRewrite, estimateFor, loadGlossary, geminiCall, start, stop, status };

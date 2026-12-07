@@ -10,6 +10,7 @@
  * POST /admin/store/snapshot              — Admin: Messung der Install-Zahlen jetzt starten
  * GET /admin/store/docs-translate/status, POST …/estimate | start | stop — Reviewer/Admin: Massenübersetzung der Anwendungsfälle (Hintergrundauftrag, Schlüssel des Startenden)
  * GET /admin/store/docs-list — Reviewer/Admin: Module mit Stand der Übersetzung in einer Sprache (fehlt, KI, von Hand)
+ * POST /admin/store/docs-rewrite-suggest — Reviewer/Admin: Sätze ohne direkte Anrede vorschlagen (speichert nichts)
  * GET/PUT /admin/store/docs/:name[/:lang] — Reviewer/Admin: Anwendungsfälle von Hand übersetzen (source = 'human'; die KI überschreibt sie nie)
  * GET  /store/category-counts?core=&covered=&maintained=&active= — Öffentlich: Module je Kategorie, mit denselben Filtern wie die Liste
  * GET  /store/search?q=&lang=&core=&category=&limit=&offset=  — Öffentlich: Suche (Relevanz vor Beliebtheit), siehe lib/storeSearch.js
@@ -22,6 +23,8 @@ const express = require('express');
 const { canEditLanguage } = require('../lib/security');
 const agentDocs = require('../lib/agentDocs');
 const docsJob = require('../lib/agentDocsJob');
+const { addressSql } = require('../lib/germanStyle');
+const { suggestRewrites } = require('../lib/agentDocsRewrite');
 const { decryptSecret } = require('../lib/secretCrypto');
 const {
   normalizePicks, normalizeCategoryTexts, pickTextsFor, isLangcode,
@@ -328,7 +331,7 @@ module.exports = (ctx) => {
   const docsRequest = (req) => {
     const lang = docsLang(req.body && req.body.langcode);
     const top = Math.min(Math.max(parseInt(req.body && req.body.top, 10) || 100, 1), 20000);
-    return { lang: lang && lang !== 'en' ? lang : null, top, redo: !!(req.body && req.body.redo) };
+    return { lang: lang && lang !== 'en' ? lang : null, top, redo: !!(req.body && req.body.redo), mode: req.body && req.body.mode === 'rewrite' ? 'rewrite' : 'translate' };
   };
   const userKey = async (req) => {
     const [rows] = await db.execute('SELECT google_ai_key FROM users WHERE id = ?', [req.user.id]);
@@ -343,6 +346,10 @@ module.exports = (ctx) => {
         const [[have]] = await db.execute("SELECT COUNT(*) AS n, COALESCE(SUM(source = 'human'), 0) AS human FROM store_module_docs_i18n WHERE lang = ?", [lang]);
         coverage = { lang, docs: Number(total.n), translated: Number(have.n), human: Number(have.human) };
       }
+      if (coverage && lang === 'de') {
+        const [[open]] = await db.execute(`SELECT COUNT(*) AS n FROM store_module_docs_i18n WHERE lang = ? AND source = 'ai' AND ${addressSql('use_cases')}`, [lang]);
+        coverage.address = Number(open.n);
+      }
       res.set('Cache-Control', 'no-cache');
       res.json({ job: docsJob.status(), coverage, hasKey: !!(await userKey(req)) });
     } catch (err) {
@@ -354,7 +361,9 @@ module.exports = (ctx) => {
     const r = docsRequest(req);
     if (!r.lang) return res.status(400).json({ error: 'Sprache ungültig' });
     try {
-      res.json(await docsJob.estimateFor(db, await docsJob.listToTranslate(db, r)));
+      res.json(r.mode === 'rewrite'
+        ? await docsJob.estimateRewrite(db, await docsJob.listToRewrite(db, r), r.lang)
+        : await docsJob.estimateFor(db, await docsJob.listToTranslate(db, r)));
     } catch (err) {
       console.error('[store] docs-translate estimate error:', err);
       res.status(500).json({ error: 'Database error' });
@@ -367,9 +376,9 @@ module.exports = (ctx) => {
     try {
       const apiKey = await userKey(req);
       if (!apiKey) return res.status(400).json({ error: 'In Ihrem Profil fehlt der Google-AI-Schlüssel.' });
-      const list = await docsJob.listToTranslate(db, r);
+      const list = r.mode === 'rewrite' ? await docsJob.listToRewrite(db, r) : await docsJob.listToTranslate(db, r);
       if (!list.length) return res.json({ started: false, reason: 'nothing' });
-      if (!docsJob.start(db, { userId: req.user.id, apiKey, lang: r.lang, list })) return res.status(409).json({ error: 'Es läuft schon eine Übersetzung.' });
+      if (!docsJob.start(db, { userId: req.user.id, apiKey, lang: r.lang, list, mode: r.mode })) return res.status(409).json({ error: 'Es läuft schon eine Übersetzung.' });
       res.json({ started: true, total: list.length });
     } catch (err) {
       console.error('[store] docs-translate start error:', err);
@@ -383,7 +392,7 @@ module.exports = (ctx) => {
   router.get('/admin/store/docs-list', ...docsAuth, async (req, res) => {
     const lang = docsLang(req.query.lang);
     if (!lang || lang === 'en') return res.status(400).json({ error: 'lang ungültig' });
-    const state = ['missing', 'ai', 'human'].includes(req.query.state) ? req.query.state : 'all';
+    const state = ['missing', 'ai', 'human', 'address'].includes(req.query.state) ? req.query.state : 'all';
     const q = String(req.query.q || '').trim().slice(0, 60);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 30, 1), 100);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
@@ -391,6 +400,7 @@ module.exports = (ctx) => {
       const where = [];
       const params = [lang];
       if (state === 'missing') where.push('i.machine_name IS NULL');
+      else if (state === 'address') where.push(addressSql('i.use_cases'));
       else if (state !== 'all') { where.push('i.source = ?'); params.push(state); }
       if (q) { where.push('d.machine_name LIKE ?'); params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`); }
       const from = `FROM store_module_docs d LEFT JOIN store_module_docs_i18n i ON i.machine_name = d.machine_name AND i.lang = ?
@@ -428,6 +438,23 @@ module.exports = (ctx) => {
     } catch (err) {
       console.error('[store] GET admin docs error:', err);
       res.status(500).json({ error: 'Database error' });
+    }
+  });
+
+  // Vorschläge ohne direkte Anrede für die Sätze, die gerade im Editor stehen. Gespeichert wird nichts.
+  router.post('/admin/store/docs-rewrite-suggest', ...docsAuth, async (req, res) => {
+    const cases = req.body && req.body.use_cases;
+    if (!Array.isArray(cases) || !cases.length || cases.length > 60 || cases.some((c) => typeof c !== 'string' || c.length > 300)) {
+      return res.status(400).json({ error: 'use_cases ungültig' });
+    }
+    try {
+      const apiKey = await userKey(req);
+      if (!apiKey) return res.status(400).json({ error: 'In Ihrem Profil fehlt der Google-AI-Schlüssel.' });
+      res.json({ suggestions: await suggestRewrites(cases, docsJob.geminiCall(apiKey)) });
+    } catch (err) {
+      console.error('[store] docs-rewrite-suggest error:', err.message);
+      const code = err.response && err.response.status;
+      res.status(502).json({ error: code === 429 ? 'Das Limit des Google-AI-Schlüssels ist erreicht. Später fortsetzen.' : 'Die KI hat keinen brauchbaren Vorschlag geliefert.' });
     }
   });
 

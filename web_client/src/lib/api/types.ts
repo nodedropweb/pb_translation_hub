@@ -649,6 +649,7 @@ export interface ProgressOverview {
 export interface DocsTranslateStatus {
 	job: {
 		running: boolean;
+		mode?: 'translate' | 'rewrite';
 		lang: string | null;
 		total: number;
 		done: number;
@@ -662,7 +663,7 @@ export interface DocsTranslateStatus {
 		error: string | null;
 		errors: string[];
 	};
-	coverage: { lang: string; docs: number; translated: number; human: number } | null;
+	coverage: { lang: string; docs: number; translated: number; human: number; address?: number } | null;
 	hasKey: boolean;
 }
 

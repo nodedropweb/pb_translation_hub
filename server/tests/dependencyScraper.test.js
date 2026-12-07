@@ -173,7 +173,7 @@ test('names that cannot be packages are neither read nor counted, so they never 
   await d.hasDue(db);
   await d.scanNumbers(db);
   await d.runDependencyScan(db, { fetchPackage: async () => null, delayMs: 0 });
-  const rule = "CAST(m.machine_name AS BINARY) REGEXP '^[a-z][a-z0-9_]{0,63}$'";
+  const rule = "m.machine_name COLLATE utf8mb4_bin REGEXP '^[a-z][a-z0-9_]{0,63}$'";
   const modules = seen.filter((sql) => sql.includes('store_dependency_state') && sql.includes('FROM store_search_meta m'));
   assert.equal(modules.length, 3, 'the check, the numbers and the run ask about modules');
   for (const sql of modules) assert.ok(sql.includes(rule), sql.slice(0, 60));
