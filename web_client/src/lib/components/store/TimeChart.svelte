@@ -103,6 +103,10 @@
 				{#each segments(l.high) as run (run[0])}
 					<path d={area(run, l.high, l.low)} fill={l.color} fill-opacity={stacked ? 0.45 : 0.1} />
 					<path d={line(run, l.high)} fill="none" stroke={l.color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+					<!-- Ein einzelner Messwert ergibt keine Linie: als Punkt zeigen. -->
+					{#if run.length === 1}
+						<circle cx={x(times[run[0]])} cy={y(l.high[run[0]] ?? 0)} r="4" fill={l.color} />
+					{/if}
 				{/each}
 			{/each}
 			{#if at !== null && times[at] !== undefined}
