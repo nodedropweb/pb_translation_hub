@@ -53,7 +53,7 @@ function publicUser(user) {
   };
 }
 
-const { fetchGravatar } = require('../lib/gravatar');
+const { fetchGravatar, fetchGravatarQr, qrFileName } = require('../lib/gravatar');
 
 module.exports = (ctx) => {
   const { db, authenticateToken, JWT_SECRET, uploadAvatar, sniffImage } = ctx;
@@ -225,7 +225,15 @@ module.exports = (ctx) => {
       if (!buffer) return res.status(404).json({ error: 'Zu Ihrer E-Mail-Adresse gibt es kein Gravatar-Bild.' });
       const ext = sniffImage(buffer);
       if (!ext) return res.status(502).json({ error: 'Gravatar hat kein Bild geliefert.' });
-      res.json({ success: true, avatarUrl: await storeAvatar(req.user.id, buffer, ext) });
+      const avatarUrl = await storeAvatar(req.user.id, buffer, ext);
+      // Der QR-Code ist Beiwerk: Fehlt er, bleibt das Bild trotzdem übernommen.
+      try {
+        const qr = await fetchGravatarQr(email);
+        if (qr && sniffImage(qr) === 'png') await fs.writeFile(path.join(AVATAR_DIR, qrFileName(path.basename(avatarUrl))), qr);
+      } catch (err) {
+        console.error('Gravatar QR fetch failed:', err.message);
+      }
+      res.json({ success: true, avatarUrl });
     } catch (err) {
       console.error('Avatar update failed:', err.message);
       res.status(500).json({ error: 'Avatar update failed' });

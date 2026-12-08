@@ -12,6 +12,7 @@
 	import { LayoutDashboard, RefreshCw, LogOut, BookText, Settings, ClipboardCheck, Tags, Users, ChartColumn, ShieldCheck, Globe, Menu, X, Store } from '@lucide/svelte';
 	import Background from '#lib/components/Background.svelte';
 	import LangSwitch from '#lib/components/LangSwitch.svelte';
+	import ProfileMenu from '#lib/components/ProfileMenu.svelte';
 	import Tour from '#lib/components/Tour.svelte';
 	import LegalFooter from '#lib/components/LegalFooter.svelte';
 	import { tour } from '#lib/state/tour.svelte.js';
@@ -219,12 +220,7 @@
 
 		<div class="tools">
 			<LangSwitch />
-			<span class="who">
-				{#if auth.user.avatar_url}
-					<img class="who-pic" src={auth.user.avatar_url} alt="" width="28" height="28" />
-				{/if}
-				{auth.user.name || auth.user.username}
-			</span>
+			<ProfileMenu />
 			<button
 				class="btn btn-ghost btn-icon burger"
 				onclick={() => (menuOpen = !menuOpen)}
@@ -344,17 +340,6 @@
 		align-items: center;
 		gap: 0.75rem;
 	}
-	.who {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--text-secondary);
-		font-size: 0.9rem;
-	}
-	.who-pic {
-		border-radius: 50%;
-		object-fit: cover;
-	}
 	:global(:root) {
 		--footer-height: 3.5rem;
 	}
@@ -385,7 +370,6 @@
 		scrollbar-width: none;
 	}
 	@media (max-width: 860px) {
-		.who,
 		.lbl,
 		.brand-title .long {
 			display: none;

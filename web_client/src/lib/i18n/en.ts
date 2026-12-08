@@ -1,6 +1,8 @@
 /** Englische Texte. Schlüssel = der deutsche Text im Code (siehe i18n.svelte.ts). */
 export const en: Record<string, string> = {
 	"Von Gravatar übernehmen": "Use Gravatar picture",
+	"Profilkarte": "Profile card",
+	"QR-Code zum Gravatar-Profil": "QR code to the Gravatar profile",
 	"Gravatar: Der Hub holt das Bild zur E-Mail-Adresse aus dem Profil einmal ab und speichert eine Kopie. Dabei erfährt gravatar.com einen Hash dieser Adresse.": "Gravatar: the hub fetches the picture for the e-mail address in the profile once and keeps a copy. gravatar.com learns a hash of that address.",
 	"{n} Sätze mit direkter Anrede": "{n} sentences address the reader",
 	"Keine direkte Anrede": "No direct address",
