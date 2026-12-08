@@ -4,7 +4,7 @@
  * Massenübersetzung der Anwendungsfälle (store_module_docs → store_module_docs_i18n) als Hintergrundauftrag.
  *
  * Es läuft höchstens ein Auftrag zugleich im Server. Er nutzt den Google-AI-Schlüssel dessen, der ihn startet (jeder
- * Benutzer zahlt mit seinem eigenen Schlüssel), arbeitet die Module nacheinander ab und lässt sich anhalten. Fertige
+ * Benutzer zahlt mit seinem eigenen Schlüssel), arbeitet bis zu fünf Module gleichzeitig ab und lässt sich anhalten. Fertige
  * Module bleiben gespeichert; ein neuer Start macht dort weiter, wo der letzte aufgehört hat (Fertiges wird übersprungen).
  * Bei ungültigem Schlüssel oder erreichtem Limit (401, 403, 429) hält der Auftrag von selbst an.
  * Dieselbe Auswahl und Schätzung nutzt scripts/translate-agent-docs.js.
@@ -15,6 +15,7 @@ const { addressSql } = require('./germanStyle');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAUSE_MS = 300;
+const PARALLEL = 5;
 const MAX_ERRORS_KEPT = 20;
 
 /** Sprachname auf Englisch für den Prompt ("de" → "German"). */
@@ -122,27 +123,34 @@ function start(db, { userId, apiKey, lang, list, mode = 'translate', call = null
       const glossary = await loadGlossary(db, lang);
       const callGemini = call || geminiCall(apiKey);
       const langName = languageName(lang);
-      for (const name of list) {
-        if (stopFlag) { job.stopped = true; break; }
-        job.current = name;
-        try {
-          const result = mode === 'rewrite'
-            ? await rewriteDoc(db, { name, lang, call: callGemini, userId })
-            : await translateDoc(db, { name, lang, langName, call: callGemini, glossary, userId });
-          if (result === 'translated') job.translated += 1;
-          else if (result === 'skipped-human') job.skippedHuman += 1;
-        } catch (err) {
-          job.failed += 1;
-          if (job.errors.length < MAX_ERRORS_KEPT) job.errors.push(`${name}: ${err.message}`);
-          const code = err.response && err.response.status;
-          if ([401, 403, 429].includes(code)) {
-            job.error = code === 429 ? 'Das Limit des Google-AI-Schlüssels ist erreicht. Später fortsetzen.' : 'Der Google-AI-Schlüssel wurde abgelehnt.';
-            break;
+      // Mehrere Module gleichzeitig: Die Zeit geht fast ganz fürs Warten auf Gemini drauf. Bei abgelehntem Schlüssel
+      // oder erreichtem Limit hören alle auf (job.error).
+      let next = 0;
+      const worker = async () => {
+        while (next < list.length && !job.error) {
+          if (stopFlag) { job.stopped = true; return; }
+          const name = list[next++];
+          job.current = name;
+          try {
+            const result = mode === 'rewrite'
+              ? await rewriteDoc(db, { name, lang, call: callGemini, userId })
+              : await translateDoc(db, { name, lang, langName, call: callGemini, glossary, userId });
+            if (result === 'translated') job.translated += 1;
+            else if (result === 'skipped-human') job.skippedHuman += 1;
+          } catch (err) {
+            job.failed += 1;
+            if (job.errors.length < MAX_ERRORS_KEPT) job.errors.push(`${name}: ${err.message}`);
+            const code = err.response && err.response.status;
+            if ([401, 403, 429].includes(code)) {
+              job.error = code === 429 ? 'Das Limit des Google-AI-Schlüssels ist erreicht. Später fortsetzen.' : 'Der Google-AI-Schlüssel wurde abgelehnt.';
+              return;
+            }
           }
+          job.done += 1;
+          await sleep(PAUSE_MS);
         }
-        job.done += 1;
-        await sleep(PAUSE_MS);
-      }
+      };
+      await Promise.all(Array.from({ length: PARALLEL }, worker));
     } catch (err) {
       job.error = err.message;
     } finally {

@@ -219,7 +219,12 @@
 
 		<div class="tools">
 			<LangSwitch />
-			<span class="who">{auth.user.name || auth.user.username}</span>
+			<span class="who">
+				{#if auth.user.avatar_url}
+					<img class="who-pic" src={auth.user.avatar_url} alt="" width="28" height="28" />
+				{/if}
+				{auth.user.name || auth.user.username}
+			</span>
 			<button
 				class="btn btn-ghost btn-icon burger"
 				onclick={() => (menuOpen = !menuOpen)}
@@ -340,8 +345,15 @@
 		gap: 0.75rem;
 	}
 	.who {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
 		color: var(--text-secondary);
 		font-size: 0.9rem;
+	}
+	.who-pic {
+		border-radius: 50%;
+		object-fit: cover;
 	}
 	:global(:root) {
 		--footer-height: 3.5rem;

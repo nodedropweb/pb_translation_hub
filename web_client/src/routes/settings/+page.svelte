@@ -106,6 +106,19 @@
 		}
 	}
 
+	async function useGravatar() {
+		avatarBusy = true;
+		avatarMsg = '';
+		try {
+			await api.post('/user/avatar/gravatar', {});
+			await auth.refresh();
+		} catch (e) {
+			avatarMsg = e instanceof ApiError ? e.message : t('Das hat nicht geklappt.');
+		} finally {
+			avatarBusy = false;
+		}
+	}
+
 	async function uploadAvatar(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -214,6 +227,8 @@
 						<Upload class="icon-sm" strokeWidth={1.5} /> {avatarBusy ? t('Lade hoch …') : t('Bild ändern')}
 						<input class="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange={uploadAvatar} disabled={avatarBusy} />
 					</label>
+					<button type="button" class="btn btn-ghost" onclick={useGravatar} disabled={avatarBusy}>{t('Von Gravatar übernehmen')}</button>
+					<p class="muted">{t('Gravatar: Der Hub holt das Bild zur E-Mail-Adresse aus dem Profil einmal ab und speichert eine Kopie. Dabei erfährt gravatar.com einen Hash dieser Adresse.')}</p>
 					{#if avatarMsg}<p class="muted">{avatarMsg}</p>{/if}
 				</div>
 			</div>

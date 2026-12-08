@@ -53,6 +53,8 @@ function publicUser(user) {
   };
 }
 
+const { fetchGravatar } = require('../lib/gravatar');
+
 module.exports = (ctx) => {
   const { db, authenticateToken, JWT_SECRET, uploadAvatar, sniffImage } = ctx;
   const AVATAR_DIR = path.join(__dirname, '../uploads/avatars');
@@ -185,18 +187,45 @@ module.exports = (ctx) => {
     }
   });
 
-  // Profilbild: Der Inhalt entscheidet, die Endung vergibt der Server.
+  // Profilbild speichern (Upload oder Gravatar): Der Inhalt entscheidet, die Endung vergibt der Server.
+  const storeAvatar = async (userId, buffer, ext) => {
+    const filename = `avatar-${userId}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
+    await fs.ensureDir(AVATAR_DIR);
+    await fs.writeFile(path.join(AVATAR_DIR, filename), buffer, { flag: 'wx' });
+    const avatarUrl = `/uploads/avatars/${filename}`;
+    await db.execute('UPDATE users SET avatar_url = ? WHERE id = ?', [avatarUrl, userId]);
+    return avatarUrl;
+  };
+
   router.post('/user/avatar', authenticateToken, uploadAvatar.single('avatar'), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     const ext = sniffImage(req.file.buffer);
     if (!ext) return res.status(400).json({ error: 'Erlaubt sind nur Bilder im Format PNG, JPEG, WebP oder GIF.' });
     try {
-      const filename = `avatar-${req.user.id}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
-      await fs.ensureDir(AVATAR_DIR);
-      await fs.writeFile(path.join(AVATAR_DIR, filename), req.file.buffer, { flag: 'wx' });
-      const avatarUrl = `/uploads/avatars/${filename}`;
-      await db.execute('UPDATE users SET avatar_url = ? WHERE id = ?', [avatarUrl, req.user.id]);
-      res.json({ success: true, avatarUrl });
+      res.json({ success: true, avatarUrl: await storeAvatar(req.user.id, req.file.buffer, ext) });
+    } catch (err) {
+      console.error('Avatar update failed:', err.message);
+      res.status(500).json({ error: 'Avatar update failed' });
+    }
+  });
+
+  // Das Gravatar-Bild zur eigenen E-Mail-Adresse einmalig holen (lib/gravatar.js).
+  router.post('/user/avatar/gravatar', authenticateToken, async (req, res) => {
+    try {
+      const [rows] = await db.execute('SELECT email FROM users WHERE id = ?', [req.user.id]);
+      const email = rows[0] && rows[0].email;
+      if (!email) return res.status(400).json({ error: 'In Ihrem Profil fehlt die E-Mail-Adresse.' });
+      let buffer;
+      try {
+        buffer = await fetchGravatar(email);
+      } catch (err) {
+        console.error('Gravatar fetch failed:', err.message);
+        return res.status(502).json({ error: 'Gravatar ist gerade nicht erreichbar.' });
+      }
+      if (!buffer) return res.status(404).json({ error: 'Zu Ihrer E-Mail-Adresse gibt es kein Gravatar-Bild.' });
+      const ext = sniffImage(buffer);
+      if (!ext) return res.status(502).json({ error: 'Gravatar hat kein Bild geliefert.' });
+      res.json({ success: true, avatarUrl: await storeAvatar(req.user.id, buffer, ext) });
     } catch (err) {
       console.error('Avatar update failed:', err.message);
       res.status(500).json({ error: 'Avatar update failed' });
