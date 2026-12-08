@@ -35,3 +35,16 @@ test('Auftrag: bei erreichtem Limit hören alle auf', async () => {
   assert.ok(s.error.includes('Limit'));
   assert.strictEqual(calls, 5);
 });
+
+test('Auftrag: bei ungültigem Schlüssel hören alle auf', async () => {
+  let calls = 0;
+  const call = async () => {
+    calls += 1;
+    throw Object.assign(new Error('Request failed with status code 400'), { response: { status: 400, data: { error: { message: 'API key not valid.' } } } });
+  };
+  job.start(db, { userId: 1, lang: 'de', list: Array.from({ length: 40 }, (_, i) => `m${i}`), mode: 'rewrite', call });
+  const s = await finished();
+  assert.ok(s.error.includes('abgelehnt'));
+  assert.ok(s.errors[0].includes('API key not valid'));
+  assert.strictEqual(calls, 5);
+});

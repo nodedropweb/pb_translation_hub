@@ -81,6 +81,15 @@ Modules appear first, use cases follow. Stale responses are discarded. Arrow key
 
 **Precedence:** values set by hand beat drupal.org; automatically collected ones only fill gaps.
 
+**Maintainers and supporting organizations:** the hub reads both from drupal.org itself.
+
+| | When the hub notices a change |
+|---|---|
+| Maintainers | new projects and projects changed on drupal.org usually within a day, unchanged ones after about 90 to 110 days |
+| Supporting organizations (entered on the project) | with the weekly pass over all projects, so usually within a little over a week |
+
+If one of these lists is changed and saved under *Projects*, it counts as set by hand for this project: the hub no longer syncs it, even if someone is added on drupal.org. To return to syncing, save the list empty; supporting organizations then reappear with the next pass, maintainers only when the project is due again. The hub does not read organizations from a person's own profile.
+
 ### Picks
 
 ![Automatic picks.](../images/en/08-store-picks.png)

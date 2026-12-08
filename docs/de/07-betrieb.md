@@ -136,3 +136,15 @@ Der Reiter "Läufe" zeigt Verbrauch (Arbeitsspeicher, CPU, Datenbankgröße, Pla
 - **Lizenz ungeklärt:** keine Lizenzdatei; `package.json` nennt GPL-2.0-or-later, `server/package.json` ISC.
 - Ältere Unterlagen (`docs/alt`, `DATABASE.md`, `DATA_STRUCTURE.md`) beschreiben teils den früheren Stand. Diese Dokumentation hat Vorrang.
 - Ein Betreiber, ein Konto, keine Ausfallsicherung, Last nicht gemessen.
+
+## Ressourcenmonitor
+
+Unter *Store-Daten → Ressourcen* (nur Admins) zeigt der Hub, was er über Monate braucht: Arbeitsspeicher, CPU, Netzverkehr und belegten Platz, live und für 24 Stunden bis 90 Tage, mit CSV-Export und Druckansicht für einen Bericht. Gespeichert werden alle 5 Minuten Durchschnitt und Spitze, 400 Tage lang (`lib/resourceMonitor.js`).
+
+Gemessen wird der Container der Hub-App selbst; das funktioniert auch in der Cloudron-App. Datenbank, LanguageTool und Webserver erscheinen nur, wenn auf dem Host `scripts/container-stats.sh` einmal je Minute läuft:
+
+```
+* * * * * /pfad/zu/pb_translation_hub/scripts/container-stats.sh
+```
+
+Der Hub selbst bekommt dafür keinen Zugriff auf Docker.

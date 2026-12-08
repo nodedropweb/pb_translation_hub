@@ -24,6 +24,12 @@
 	let hidden = $state(false);
 	let maintainers = $state<StorePerson[]>([]);
 	let supporters = $state<StoreOrg[]>([]);
+	// Stand beim Laden: Personen und Organisationen werden nur bei einer Änderung gespeichert, sonst gälten sie
+	// nach jedem Speichern als „von Hand“ und der Hub gliche sie nicht mehr ab.
+	let loadedPeople = '';
+	let loadedOrgs = '';
+	const peopleKey = () => JSON.stringify(maintainers.map((m) => m.username));
+	const orgsKey = () => JSON.stringify(supporters.map((s) => s.id));
 	let taglines = $state<Record<string, string>>({});
 	let addLang = $state('');
 	type Suggestion = { name: string; url: string | null; context: 'current' | 'past'; marker: string };
@@ -45,6 +51,8 @@
 			hidden = d.meta.hidden;
 			maintainers = d.maintainers;
 			supporters = d.supporters;
+			loadedPeople = peopleKey();
+			loadedOrgs = orgsKey();
 			taglines = { en: '', ...d.taglines };
 			// Vorschläge aus dem Beschreibungstext: nur eine Hilfe, ihr Fehlen ist kein Fehler.
 			suggestions = await api
@@ -144,8 +152,8 @@
 		try {
 			await api.put(`/admin/store/projects/${encodeURIComponent(name)}`, {
 				meta: metaBody,
-				maintainers: maintainers.map((m) => m.username),
-				supporters: supporters.map((s) => s.id),
+				maintainers: peopleKey() === loadedPeople ? undefined : maintainers.map((m) => m.username),
+				supporters: orgsKey() === loadedOrgs ? undefined : supporters.map((s) => s.id),
 				taglines
 			});
 			saved = true;
@@ -174,6 +182,7 @@
 		<form onsubmit={save} class="form">
 			<fieldset class="glass-card box">
 				<legend>{t('Projektverantwortliche (Reihenfolge wie im Store)')}</legend>
+				<p class="hint">{t('Der Hub liest diese Liste selbst von drupal.org. Wird sie hier geändert und gespeichert, gilt sie als „von Hand“ und wird nicht mehr abgeglichen. Leer gespeichert, übernimmt der Hub sie später wieder.')}</p>
 				<ol class="people">
 					{#each maintainers as m, i (m.username)}
 						<li>
@@ -203,6 +212,7 @@
 
 			<fieldset class="glass-card box">
 				<legend>{t('Unterstützer (Organisationen)')}</legend>
+				<p class="hint">{t('Der Hub liest die Unterstützer etwa wöchentlich von drupal.org. Wird die Liste hier geändert und gespeichert, gilt sie als „von Hand“ und wird nicht mehr abgeglichen. Leer gespeichert, übernimmt der Hub sie später wieder.')}</p>
 				<ol class="people">
 					{#each supporters as s, i (s.id)}
 						<li>

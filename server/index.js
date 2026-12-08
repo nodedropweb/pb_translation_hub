@@ -966,6 +966,7 @@ app.listen(PORT, async () => {
   require('./lib/storeSearch').startScheduler(db);
   // Automatische Läufe: Reihenfolge, Gleichzeitigkeit und Zeitfenster stehen im Store-Bereich unter "Läufe".
   require('./lib/reportScheduler').startReportScheduler(db);
+  require('./lib/resourceMonitor').start(db);
   runs.start();
   console.log('[Läufe] Zeitplan aktiv (Einstellungen im Store-Bereich unter "Läufe")');
 

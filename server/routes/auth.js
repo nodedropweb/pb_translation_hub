@@ -54,6 +54,7 @@ function publicUser(user) {
 }
 
 const { fetchGravatar, fetchGravatarQr, qrFileName } = require('../lib/gravatar');
+const { rejectedKey } = require('../lib/keyCheck');
 
 module.exports = (ctx) => {
   const { db, authenticateToken, JWT_SECRET, uploadAvatar, sniffImage } = ctx;
@@ -147,6 +148,8 @@ module.exports = (ctx) => {
   router.put('/user/profile', authenticateToken, async (req, res) => {
     const { name, email, google_ai_key, ai_batch_limit, ai_prompt, deepl_api_key } = req.body;
     try {
+      const rejected = await rejectedKey({ google: google_ai_key, deepl: deepl_api_key });
+      if (rejected) return res.status(400).json({ error: rejected });
       const sets = ['name = ?', 'email = ?', 'ai_batch_limit = ?', 'ai_prompt = ?'];
       const values = [name ?? null, email ?? null, Math.min(Math.max(parseInt(ai_batch_limit, 10) || 5, 1), 100), ai_prompt || null];
       for (const [column, value] of [['google_ai_key', google_ai_key], ['deepl_api_key', deepl_api_key]]) {

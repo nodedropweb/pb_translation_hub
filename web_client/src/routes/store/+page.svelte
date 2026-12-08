@@ -15,6 +15,7 @@
 	import RatingsTab from '#lib/components/store/RatingsTab.svelte';
 	import SearchTab from '#lib/components/store/SearchTab.svelte';
 	import ScrapeTab from '#lib/components/store/ScrapeTab.svelte';
+	import ResourcesTab from '#lib/components/store/ResourcesTab.svelte';
 	import DocsTranslateCard from '#lib/components/store/DocsTranslateCard.svelte';
 	import DocsEditor from '#lib/components/store/DocsEditor.svelte';
 	import ProgressDialog from '#lib/components/store/ProgressDialog.svelte';
@@ -29,7 +30,8 @@
 		{ id: 'ratings', label: t('Bewertungen') },
 		{ id: 'search', label: t('Suche') },
 		{ id: 'docs', label: t('Anwendungsfälle') },
-		{ id: 'scrape', label: t('Läufe') }
+		{ id: 'scrape', label: t('Läufe') },
+		{ id: 'resources', label: t('Ressourcen') }
 	] as const;
 	type TabId = (typeof TABS)[number]['id'];
 
@@ -73,7 +75,7 @@
 	{:else}
 		<div class="progress-row"><ProgressDialog /></div>
 		<div class="tabs" role="tablist" aria-label={t('Store-Daten')}>
-			{#each TABS as t (t.id)}
+			{#each TABS.filter((x) => x.id !== 'resources' || auth.user?.role === 'admin') as t (t.id)}
 				<button role="tab" class="tab" class:active={tab === t.id} aria-selected={tab === t.id} onclick={() => go(t.id)}>{t.label}</button>
 			{/each}
 		</div>
@@ -97,6 +99,8 @@
 				<DocsEditor {languages} />
 			{:else if tab === 'scrape'}
 				<ScrapeTab />
+			{:else if tab === 'resources'}
+				<ResourcesTab />
 			{:else}
 				<CategoriesTab {languages} />
 			{/if}

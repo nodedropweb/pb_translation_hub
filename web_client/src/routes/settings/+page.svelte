@@ -260,7 +260,7 @@
 						{#if showKeys}<EyeOff class="icon-sm" strokeWidth={1.5} /> {t('Verbergen')}{:else}<Eye class="icon-sm" strokeWidth={1.5} /> {t('Anzeigen')}{/if}
 					</button>
 				</div>
-				<input id="s-g" class="input" type={showKeys ? 'text' : 'password'} bind:value={googleKey} autocomplete="off" spellcheck="false" disabled={removeGoogle}
+				<input id="s-g" class="input" type={showKeys ? 'text' : 'password'} bind:value={googleKey} autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false" disabled={removeGoogle}
 					placeholder={auth.user?.has_google_ai_key ? t('Hinterlegt ({hint}). Leer lassen, um ihn zu behalten.', { hint: auth.user.google_ai_key_hint ?? '…' }) : ''} />
 				{#if auth.user?.has_google_ai_key}
 					<label class="chk-remove"><input type="checkbox" bind:checked={removeGoogle} /> {t('Gespeicherten Schlüssel löschen')}</label>
@@ -268,7 +268,7 @@
 			</div>
 			<div class="field">
 				<label class="label" for="s-d">{t('DeepL-Schlüssel (optional)')}</label>
-				<input id="s-d" class="input" type={showKeys ? 'text' : 'password'} bind:value={deeplKey} autocomplete="off" spellcheck="false" disabled={removeDeepl}
+				<input id="s-d" class="input" type={showKeys ? 'text' : 'password'} bind:value={deeplKey} autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false" disabled={removeDeepl}
 					placeholder={auth.user?.has_deepl_api_key ? t('Hinterlegt ({hint}). Leer lassen, um ihn zu behalten.', { hint: auth.user.deepl_api_key_hint ?? '…' }) : ''} />
 				{#if auth.user?.has_deepl_api_key}
 					<label class="chk-remove"><input type="checkbox" bind:checked={removeDeepl} /> {t('Gespeicherten Schlüssel löschen')}</label>

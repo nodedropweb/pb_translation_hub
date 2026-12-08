@@ -81,6 +81,15 @@ Module erscheinen zuerst, Anwendungsfälle folgen. Veraltete Antworten werden ve
 
 **Vorrang:** Von Hand gesetzte Werte schlagen drupal.org; automatisch gesammelte füllen nur Lücken.
 
+**Projektverantwortliche und Unterstützer:** Beide liest der Hub selbst von drupal.org.
+
+| | Wann der Hub eine Änderung bemerkt |
+|---|---|
+| Projektverantwortliche | neue und auf drupal.org geänderte Projekte meist innerhalb eines Tages, unveränderte nach etwa 90 bis 110 Tagen |
+| Unterstützer (am Projekt eingetragen) | mit dem wöchentlichen Durchlauf über alle Projekte, also meist innerhalb gut einer Woche |
+
+Wird eine dieser Listen unter *Projekte* geändert und gespeichert, gilt sie für dieses Projekt als „von Hand“: Der Hub gleicht sie nicht mehr ab, auch wenn auf drupal.org jemand dazukommt. Zurück zum Abgleich geht es, indem die Liste leer gespeichert wird; Unterstützer erscheinen dann mit dem nächsten Durchlauf wieder, Projektverantwortliche erst, wenn das Projekt wieder an der Reihe ist. Organisationen aus dem persönlichen Profil einer Person liest der Hub nicht.
+
 ### Empfehlungen
 
 ![Automatische Empfehlungen.](../images/08-store-empfehlungen.png)

@@ -67,6 +67,7 @@ tts_scripts/
 # Live-Daten und Datenbank-Exporte (enthalten personenbezogene Daten)
 server/data/audit_backups/
 server/data/audit_reports/
+server/data/host-stats/
 server/data/*.bak
 server/data/*.sql*
 server/*.sql

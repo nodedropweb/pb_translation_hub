@@ -24,6 +24,7 @@ const { suggestSupporters } = require('../lib/supporterSuggestions');
 const express = require('express');
 const scraper = require('../lib/maintainerScraper');
 const orgScraper = require('../lib/orgScraper');
+const resourceMonitor = require('../lib/resourceMonitor');
 const scrapeSettings = require('../lib/scrapeSettings');
 const push = require('../lib/push');
 const dailyReport = require('../lib/dailyReport');
@@ -485,6 +486,14 @@ module.exports = (ctx) => {
   });
 
   // ── Tagesbericht und Push aufs Handy ──────────────────────────────────────
+  // Ressourcenmonitor (lib/resourceMonitor.js): nur technische Zahlen, nur für Admins.
+  router.get('/admin/store/resources', authenticateToken, isAdmin, async (req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json(await resourceMonitor.overview(db, String(req.query.range || '24h')));
+    } catch (err) { fail(res, 'GET resources', err); }
+  });
+
   router.get('/admin/store/report', ...editor, async (req, res) => {
     try {
       const [report, settings, devices] = await Promise.all([dailyReport.buildReport(db), push.getReportSettings(db), push.listSubscriptions(db, req.user.id)]);

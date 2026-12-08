@@ -139,9 +139,11 @@ function start(db, { userId, apiKey, lang, list, mode = 'translate', call = null
             else if (result === 'skipped-human') job.skippedHuman += 1;
           } catch (err) {
             job.failed += 1;
-            if (job.errors.length < MAX_ERRORS_KEPT) job.errors.push(`${name}: ${err.message}`);
             const code = err.response && err.response.status;
-            if ([401, 403, 429].includes(code)) {
+            // Googles Begründung ist hilfreicher als "status code 400".
+            const reason = (err.response && err.response.data && err.response.data.error && err.response.data.error.message) || err.message;
+            if (job.errors.length < MAX_ERRORS_KEPT) job.errors.push(`${name}: ${reason}`);
+            if ([401, 403, 429].includes(code) || (code === 400 && /api key/i.test(reason))) {
               job.error = code === 429 ? 'Das Limit des Google-AI-Schlüssels ist erreicht. Später fortsetzen.' : 'Der Google-AI-Schlüssel wurde abgelehnt.';
               return;
             }
