@@ -54,6 +54,34 @@ Das Einspielen dieses Abzugs in die App-Datenbank dauerte etwa vier Minuten. Die
 
 Diese Zahlen zwischen altem und neuem Hub vergleichen: Projekte (`SELECT COUNT(*) FROM projects`), Benutzer und Übersetzungen je Sprache (`SELECT langcode, COUNT(*) FROM translations GROUP BY langcode`). Die Übersetzungsdateien unter `hub-data/translations/<Sprache>/` entsprechen den Tabellenzeilen, dazu kommen die Hilfsdateien `_categories.json` und `_config.json`. Gespeicherte KI-Schlüssel (`users.google_ai_key`, `users.deepl_api_key`) sind nur mit dem alten `ENCRYPTION_KEY` lesbar.
 
+## Daten laufend von einem anderen Hub holen
+
+Statt eines Datenbankabzugs kann ein neuer Hub seine Inhalte direkt von einem bestehenden holen (`lib/dataExchange.js`). Das geht unter *Synchronisierung → Datenabgleich mit einem anderen Hub* (nur Admins) und funktioniert auf jeder Installation, nicht nur auf Cloudron.
+
+1. Auf dem **Ausgangs-Hub** "Eigene Daten als Paket für andere Hubs bereitstellen" einschalten. Er erzeugt dann einmal am Tag ein Paket unter `/api/exchange/manifest`. Das Paket ist **öffentlich**.
+2. Auf dem **neuen Hub** die Adresse prüfen und "Jede Nacht Daten holen" einschalten oder "Jetzt holen" drücken.
+
+Beides ist bei einer neuen Installation ausgeschaltet.
+
+**Was übertragen wird:** Projekte, Themes, Organisationen und ihre Zuordnung, Übersetzungen, Anwendungsfälle und Stichwörter, Abhängigkeiten, Kategorietexte, Empfehlungen, Glossar, Installationszahlen sowie die Listen ignorierter und bevorzugter Projekte.
+
+**Was nicht übertragen wird:** Konten, E-Mail-Adressen, Schlüssel, Namen und Profile von Betreuern, wer etwas übersetzt hat, frühere Fassungen, Bewertungen, die Nutzung durch Websites, Push-Daten, Einstellungen, Impressum und Datenschutzerklärung. Bilder, die auf dem Ausgangs-Hub hochgeladen wurden, wandern auch nicht mit.
+
+**Was mit vorhandenen Daten geschieht:**
+
+| Hier auf dem neuen Hub | Beim Abgleich |
+|---|---|
+| Eintrag fehlt | wird ergänzt |
+| unverändert seit dem letzten Abgleich | bekommt den neuen Stand |
+| eigener, älterer KI-Text | der neuere KI-Text ersetzt ihn |
+| eigener, neuerer KI-Text | bleibt |
+| von Hand geschrieben, geändert oder freigegeben | bleibt |
+| gelöscht | bleibt gelöscht, bis der Ausgangs-Hub einen neuen Stand hat |
+
+Geholt werden nur die Paketteile, die sich geändert haben. Danach baut der Hub seinen Suchindex neu.
+
+**Aufwand**, gemessen mit den Daten des Live-Hubs: Das Paket ist etwa 83 MB groß und in rund 30 Sekunden erzeugt. Der **erste** Abgleich in eine leere MySQL-Datenbank hat rund 239.000 Einträge übernommen und etwa 31 Minuten gedauert; er läuft im Hintergrund. Wird die App währenddessen neu gestartet, setzt der nächste Lauf wieder auf.
+
 ## Ressourcenbedarf
 
 Gemessen mit den Daten des Live-Hubs (rund 63.000 Projekte, rund 21.900 Übersetzungen):

@@ -71,3 +71,6 @@ server/data/host-stats/
 server/data/*.bak
 server/data/*.sql*
 server/*.sql
+server/data/exchange/
+server/data/exchange-in/
+server/data/exchange-last.json

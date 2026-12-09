@@ -54,7 +54,7 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;paddin
 <nav aria-label="Contents">
 <div class="brand">PB Translation Hub <button id="toggle" type="button" aria-expanded="false">Contents</button></div>
 <p class="date">Technical documentation · 25 November 2026</p>
-<ol><li data-ch="ch00"><a href="#ch00">Overview</a><ol><li><a href="#ch00--to-the-project-browser-team">To the Project Browser team</a></li><li><a href="#ch00--contents">Contents</a></li><li><a href="#ch00--key-figures-25-november-2026">Key figures (25 November 2026)</a></li><li><a href="#ch00--short-glossary">Short glossary</a></li><li><a href="#ch00--thanks">Thanks</a></li><li><a href="#ch00--about-this-documentation">About this documentation</a></li></ol></li><li data-ch="ch01"><a href="#ch01">1. Architecture and processes</a><ol><li><a href="#ch01--how-it-started">How it started</a></li><li><a href="#ch01--tim-sharps-starting-point">Tim Sharp&#x27;s starting point</a></li><li><a href="#ch01--the-use-cases-source-and-permission">The use cases: source and permission</a></li><li><a href="#ch01--why-a-server">Why a server</a></li><li><a href="#ch01--components">Components</a></li><li><a href="#ch01--roles">Roles</a></li><li><a href="#ch01--processes-when-the-hub-does-what-and-why">Processes: when the hub does what, and why</a></li><li><a href="#ch01--code-map">Code map</a></li></ol></li><li data-ch="ch02"><a href="#ch02">2. How we use drupal.org</a><ol><li><a href="#ch02--the-rules-we-measure-ourselves-against">The rules we measure ourselves against</a></li><li><a href="#ch02--user-agent">User agent</a></li><li><a href="#ch02--all-requests-made-by-the-hub">All requests made by the hub</a></li><li><a href="#ch02--the-sync-in-detail">The sync in detail</a></li><li><a href="#ch02--maintainers-and-organizations">Maintainers and organizations</a></li><li><a href="#ch02--if-drupalorg-changes">If drupal.org changes</a></li><li><a href="#ch02--deviations-and-what-we-should-change">Deviations and what we should change</a></li><li><a href="#ch02--what-the-drupal-modules-request-themselves">What the Drupal modules request themselves</a></li></ol></li><li data-ch="ch03"><a href="#ch03">3. Translation</a><ol><li><a href="#ch03--for-translators-the-workflow-in-five-steps">For translators: the workflow in five steps</a></li><li><a href="#ch03--glossary-for-technical-terms">Glossary for technical terms</a></li><li><a href="#ch03--why-ai-for-pre-translation">Why AI for pre-translation</a></li><li><a href="#ch03--everyone-brings-their-own-key">Everyone brings their own key</a></li><li><a href="#ch03--ai-pre-translation-technically-routesaijs">AI pre-translation, technically (routes/ai.js)</a></li><li><a href="#ch03--earlier-versions-and-suggestions">Earlier versions and suggestions</a></li><li><a href="#ch03--quality-control-audit">Quality control: audit</a></li><li><a href="#ch03--use-cases-and-categories">Use cases and categories</a></li></ol></li><li data-ch="ch04"><a href="#ch04">4. Languages</a><ol><li><a href="#ch04--in-short">In short</a></li><li><a href="#ch04--status-per-language">Status per language</a></li><li><a href="#ch04--support-per-component">Support per component</a></li><li><a href="#ch04--how-much-work-a-language-means">How much work a language means</a></li><li><a href="#ch04--how-many-languages-can-the-server-carry">How many languages can the server carry?</a></li><li><a href="#ch04--starting-a-new-language">Starting a new language</a></li><li><a href="#ch04--known-limits-for-other-languages">Known limits for other languages</a></li></ol></li><li data-ch="ch05"><a href="#ch05">5. Search, store data and modules</a><ol><li><a href="#ch05--search-libstoresearchjs">Search (lib/storeSearch.js)</a></li><li><a href="#ch05--suggestions-while-typing-project-store">Suggestions while typing (Project Store)</a></li><li><a href="#ch05--store-data">Store data</a></li><li><a href="#ch05--analytics-and-installations">Analytics and installations</a></li><li><a href="#ch05--pb-localizer-module">PB Localizer (module)</a></li><li><a href="#ch05--project-store-module">Project Store (module)</a></li></ol></li><li data-ch="ch06"><a href="#ch06">6. Data and API</a><ol><li><a href="#ch06--data-model">Data model</a></li><li><a href="#ch06--public-api">Public API</a></li><li><a href="#ch06--authentication">Authentication</a></li><li><a href="#ch06--what-a-stable-api-still-needs">What a stable API still needs</a></li></ol></li><li data-ch="ch07"><a href="#ch07">7. Operations and development</a><ol><li><a href="#ch07--setup-on-the-server">Setup on the server</a></li><li><a href="#ch07--running-it-locally">Running it locally</a></li><li><a href="#ch07--settings-serverenv">Settings (server/.env)</a></li><li><a href="#ch07--unsplash">Unsplash</a></li><li><a href="#ch07--other-external-services">Other external services</a></li><li><a href="#ch07--tests">Tests</a></li><li><a href="#ch07--legal-notice-and-privacy-policy">Legal notice and privacy policy</a></li><li><a href="#ch07--deployment">Deployment</a></li><li><a href="#ch07--backup">Backup</a></li><li><a href="#ch07--renewing-secrets">Renewing secrets</a></li><li><a href="#ch07--monitoring">Monitoring</a></li><li><a href="#ch07--open-points-around-the-project">Open points around the project</a></li><li><a href="#ch07--resource-monitor">Resource monitor</a></li></ol></li><li data-ch="ch08"><a href="#ch08">8. Security: vulnerabilities found and how they were fixed</a><ol><li><a href="#ch08--status">Status</a></li><li><a href="#ch08--how-it-was-tested">How it was tested</a></li><li><a href="#ch08--what-was-fixed">What was fixed</a></li><li><a href="#ch08--still-open">Still open</a></li><li><a href="#ch08--privacy">Privacy</a></li><li><a href="#ch08--reporting-vulnerabilities">Reporting vulnerabilities</a></li></ol></li><li data-ch="ch09"><a href="#ch09">9. Working together with Project Browser</a><ol><li><a href="#ch09--where-we-start-from">Where we start from</a></li><li><a href="#ch09--integration-points">Integration points</a></li><li><a href="#ch09--possible-paths">Possible paths</a></li><li><a href="#ch09--our-homework-first">Our homework first</a></li><li><a href="#ch09--questions-for-the-project-browser-team">Questions for the Project Browser team</a></li><li><a href="#ch09--questions-for-the-drupalorg-infrastructure-team">Questions for the drupal.org infrastructure team</a></li></ol></li><li data-ch="ch10"><a href="#ch10">10. System requirements and growth</a><ol><li><a href="#ch10--today-measured">Today (measured)</a></li><li><a href="#ch10--minimum-and-recommended-equipment-projection">Minimum and recommended equipment (projection)</a></li><li><a href="#ch10--more-languages">More languages</a></li><li><a href="#ch10--more-websites">More websites</a></li><li><a href="#ch10--suggested-next-steps-for-growth">Suggested next steps for growth</a></li></ol></li><li data-ch="ch11"><a href="#ch11">11. Running the hub on Cloudron</a><ol><li><a href="#ch11--what-is-different-from-docker-compose">What is different from Docker Compose</a></li><li><a href="#ch11--mysql-instead-of-mariadb">MySQL instead of MariaDB</a></li><li><a href="#ch11--moving-existing-data-to-cloudron">Moving existing data to Cloudron</a></li><li><a href="#ch11--resources">Resources</a></li><li><a href="#ch11--installing">Installing</a></li></ol></li><li data-ch="ch12"><a href="#ch12">Appendix: all API routes</a></li></ol>
+<ol><li data-ch="ch00"><a href="#ch00">Overview</a><ol><li><a href="#ch00--to-the-project-browser-team">To the Project Browser team</a></li><li><a href="#ch00--contents">Contents</a></li><li><a href="#ch00--key-figures-25-november-2026">Key figures (25 November 2026)</a></li><li><a href="#ch00--short-glossary">Short glossary</a></li><li><a href="#ch00--thanks">Thanks</a></li><li><a href="#ch00--about-this-documentation">About this documentation</a></li></ol></li><li data-ch="ch01"><a href="#ch01">1. Architecture and processes</a><ol><li><a href="#ch01--how-it-started">How it started</a></li><li><a href="#ch01--tim-sharps-starting-point">Tim Sharp&#x27;s starting point</a></li><li><a href="#ch01--the-use-cases-source-and-permission">The use cases: source and permission</a></li><li><a href="#ch01--why-a-server">Why a server</a></li><li><a href="#ch01--components">Components</a></li><li><a href="#ch01--roles">Roles</a></li><li><a href="#ch01--processes-when-the-hub-does-what-and-why">Processes: when the hub does what, and why</a></li><li><a href="#ch01--code-map">Code map</a></li></ol></li><li data-ch="ch02"><a href="#ch02">2. How we use drupal.org</a><ol><li><a href="#ch02--the-rules-we-measure-ourselves-against">The rules we measure ourselves against</a></li><li><a href="#ch02--user-agent">User agent</a></li><li><a href="#ch02--all-requests-made-by-the-hub">All requests made by the hub</a></li><li><a href="#ch02--the-sync-in-detail">The sync in detail</a></li><li><a href="#ch02--maintainers-and-organizations">Maintainers and organizations</a></li><li><a href="#ch02--if-drupalorg-changes">If drupal.org changes</a></li><li><a href="#ch02--deviations-and-what-we-should-change">Deviations and what we should change</a></li><li><a href="#ch02--what-the-drupal-modules-request-themselves">What the Drupal modules request themselves</a></li></ol></li><li data-ch="ch03"><a href="#ch03">3. Translation</a><ol><li><a href="#ch03--for-translators-the-workflow-in-five-steps">For translators: the workflow in five steps</a></li><li><a href="#ch03--glossary-for-technical-terms">Glossary for technical terms</a></li><li><a href="#ch03--why-ai-for-pre-translation">Why AI for pre-translation</a></li><li><a href="#ch03--everyone-brings-their-own-key">Everyone brings their own key</a></li><li><a href="#ch03--ai-pre-translation-technically-routesaijs">AI pre-translation, technically (routes/ai.js)</a></li><li><a href="#ch03--earlier-versions-and-suggestions">Earlier versions and suggestions</a></li><li><a href="#ch03--quality-control-audit">Quality control: audit</a></li><li><a href="#ch03--use-cases-and-categories">Use cases and categories</a></li></ol></li><li data-ch="ch04"><a href="#ch04">4. Languages</a><ol><li><a href="#ch04--in-short">In short</a></li><li><a href="#ch04--status-per-language">Status per language</a></li><li><a href="#ch04--support-per-component">Support per component</a></li><li><a href="#ch04--how-much-work-a-language-means">How much work a language means</a></li><li><a href="#ch04--how-many-languages-can-the-server-carry">How many languages can the server carry?</a></li><li><a href="#ch04--starting-a-new-language">Starting a new language</a></li><li><a href="#ch04--known-limits-for-other-languages">Known limits for other languages</a></li></ol></li><li data-ch="ch05"><a href="#ch05">5. Search, store data and modules</a><ol><li><a href="#ch05--search-libstoresearchjs">Search (lib/storeSearch.js)</a></li><li><a href="#ch05--suggestions-while-typing-project-store">Suggestions while typing (Project Store)</a></li><li><a href="#ch05--store-data">Store data</a></li><li><a href="#ch05--analytics-and-installations">Analytics and installations</a></li><li><a href="#ch05--pb-localizer-module">PB Localizer (module)</a></li><li><a href="#ch05--project-store-module">Project Store (module)</a></li></ol></li><li data-ch="ch06"><a href="#ch06">6. Data and API</a><ol><li><a href="#ch06--data-model">Data model</a></li><li><a href="#ch06--public-api">Public API</a></li><li><a href="#ch06--authentication">Authentication</a></li><li><a href="#ch06--what-a-stable-api-still-needs">What a stable API still needs</a></li></ol></li><li data-ch="ch07"><a href="#ch07">7. Operations and development</a><ol><li><a href="#ch07--setup-on-the-server">Setup on the server</a></li><li><a href="#ch07--running-it-locally">Running it locally</a></li><li><a href="#ch07--settings-serverenv">Settings (server/.env)</a></li><li><a href="#ch07--unsplash">Unsplash</a></li><li><a href="#ch07--other-external-services">Other external services</a></li><li><a href="#ch07--tests">Tests</a></li><li><a href="#ch07--legal-notice-and-privacy-policy">Legal notice and privacy policy</a></li><li><a href="#ch07--deployment">Deployment</a></li><li><a href="#ch07--backup">Backup</a></li><li><a href="#ch07--renewing-secrets">Renewing secrets</a></li><li><a href="#ch07--monitoring">Monitoring</a></li><li><a href="#ch07--open-points-around-the-project">Open points around the project</a></li><li><a href="#ch07--resource-monitor">Resource monitor</a></li></ol></li><li data-ch="ch08"><a href="#ch08">8. Security: vulnerabilities found and how they were fixed</a><ol><li><a href="#ch08--status">Status</a></li><li><a href="#ch08--how-it-was-tested">How it was tested</a></li><li><a href="#ch08--what-was-fixed">What was fixed</a></li><li><a href="#ch08--still-open">Still open</a></li><li><a href="#ch08--privacy">Privacy</a></li><li><a href="#ch08--reporting-vulnerabilities">Reporting vulnerabilities</a></li></ol></li><li data-ch="ch09"><a href="#ch09">9. Working together with Project Browser</a><ol><li><a href="#ch09--where-we-start-from">Where we start from</a></li><li><a href="#ch09--integration-points">Integration points</a></li><li><a href="#ch09--possible-paths">Possible paths</a></li><li><a href="#ch09--our-homework-first">Our homework first</a></li><li><a href="#ch09--questions-for-the-project-browser-team">Questions for the Project Browser team</a></li><li><a href="#ch09--questions-for-the-drupalorg-infrastructure-team">Questions for the drupal.org infrastructure team</a></li></ol></li><li data-ch="ch10"><a href="#ch10">10. System requirements and growth</a><ol><li><a href="#ch10--today-measured">Today (measured)</a></li><li><a href="#ch10--minimum-and-recommended-equipment-projection">Minimum and recommended equipment (projection)</a></li><li><a href="#ch10--more-languages">More languages</a></li><li><a href="#ch10--more-websites">More websites</a></li><li><a href="#ch10--suggested-next-steps-for-growth">Suggested next steps for growth</a></li></ol></li><li data-ch="ch11"><a href="#ch11">11. Running the hub on Cloudron</a><ol><li><a href="#ch11--what-is-different-from-docker-compose">What is different from Docker Compose</a></li><li><a href="#ch11--mysql-instead-of-mariadb">MySQL instead of MariaDB</a></li><li><a href="#ch11--moving-existing-data-to-cloudron">Moving existing data to Cloudron</a></li><li><a href="#ch11--fetching-data-from-another-hub">Fetching data from another hub</a></li><li><a href="#ch11--resources">Resources</a></li><li><a href="#ch11--installing">Installing</a></li></ol></li><li data-ch="ch12"><a href="#ch12">Appendix: all API routes</a></li></ol>
 </nav>
 <main>
 <section aria-labelledby="ch00">
@@ -1759,6 +1759,10 @@ web_client/src/routes/  one folder per page of the interface
 <td><code>store_scrape_settings</code>, <code>store_scrape_runs</code>, <code>store_scrape_log</code>, <code>store_report_settings</code>, <code>store_push_keys</code>, <code>store_push_subscriptions</code>, <code>store_resource_samples</code></td>
 </tr>
 <tr>
+<td>Data exchange</td>
+<td><code>store_exchange_state</code> (<a href="#ch11--fetching-data-from-another-hub">fetching data from another hub</a>)</td>
+</tr>
+<tr>
 <td>Administration</td>
 <td><code>site_settings</code>, <code>site_usage_sites</code>, <code>site_usage_daily</code>, <code>schema_migrations</code></td>
 </tr>
@@ -1793,6 +1797,10 @@ web_client/src/routes/  one folder per page of the interface
 <tr>
 <td><code>audit_backups/</code></td>
 <td>backups made before fixes</td>
+</tr>
+<tr>
+<td><code>exchange/</code></td>
+<td>data package for other hubs, if offered</td>
 </tr>
 <tr>
 <td><code>agent-docs/</code></td>
@@ -3075,6 +3083,52 @@ zcat hub-mysql.sql.gz | mysql --max-allowed-packet=256M -h &quot;$HOST&quot; -u 
 <p>Loading this dump into the app database took about four minutes. Stop the app before the import and start it afterwards; on start the hub migrates and aligns the collations by itself.</p>
 <h3 id="ch11--check-the-result">Check the result</h3>
 <p>Compare these numbers between the old and the new hub: projects (<code>SELECT COUNT(*) FROM projects</code>), users, and translations per language (<code>SELECT langcode, COUNT(*) FROM translations GROUP BY langcode</code>). The translation files under <code>hub-data/translations/&lt;language&gt;/</code> match the table rows, plus the helper files <code>_categories.json</code> and <code>_config.json</code>. Stored AI keys (<code>users.google_ai_key</code>, <code>users.deepl_api_key</code>) are readable only with the old <code>ENCRYPTION_KEY</code>.</p>
+<h2 id="ch11--fetching-data-from-another-hub">Fetching data from another hub</h2>
+<p>Instead of loading a database dump, a new hub can fetch its content from an existing one (<code>lib/dataExchange.js</code>). This is done under <em>Sync → Data exchange with another hub</em> (admins only) and works on any installation, not only on Cloudron.</p>
+<ol>
+<li>On the <strong>source hub</strong>, switch on &quot;Offer own data as a package for other hubs&quot;. It then creates a package once a day, available under <code>/api/exchange/manifest</code>. The package is <strong>public</strong>.</li>
+<li>On the <strong>new hub</strong>, check the address and switch on &quot;Fetch data every night&quot;, or press &quot;Fetch now&quot;.</li>
+</ol>
+<p>Both are off on a new installation.</p>
+<p><strong>What is transferred:</strong> projects, themes, organizations and their assignment, translations, use cases and keywords, dependencies, category texts, picks, glossary, installation counts, and the lists of ignored and priority projects.</p>
+<p><strong>What is not transferred:</strong> accounts, e-mail addresses, keys, names and profiles of maintainers, who translated something, earlier versions, ratings, usage by websites, push data, settings, legal notice and privacy policy. Images uploaded on the source hub do not move either.</p>
+<p><strong>What happens to existing data:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Here on the new hub</th>
+<th>During the exchange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entry is missing</td>
+<td>is added</td>
+</tr>
+<tr>
+<td>unchanged since the last exchange</td>
+<td>gets the new state</td>
+</tr>
+<tr>
+<td>own, older AI text</td>
+<td>replaced by the newer AI text</td>
+</tr>
+<tr>
+<td>own, newer AI text</td>
+<td>stays</td>
+</tr>
+<tr>
+<td>written, changed or approved by hand</td>
+<td>stays</td>
+</tr>
+<tr>
+<td>deleted</td>
+<td>stays deleted until the source hub has a new state</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the package parts that changed are fetched. Afterwards the hub rebuilds its search index.</p>
+<p><strong>Cost</strong>, measured with the data of the live hub: the package is about 83 MB and takes about 30 seconds to create. The <strong>first</strong> exchange into an empty MySQL database imported about 239,000 entries in about 31 minutes; it runs in the background. If the app is restarted meanwhile, the next run picks up again.</p>
 <h2 id="ch11--resources">Resources</h2>
 <p>Measured with the data of the live hub (about 63,000 projects, about 21,900 translations):</p>
 <div class="table"><table>
@@ -3241,6 +3295,49 @@ zcat hub-mysql.sql.gz | mysql --max-allowed-packet=256M -h &quot;$HOST&quot; -u 
 <td><code>/api/admin/legal/:page/:lang</code></td>
 <td>admin</td>
 <td>Save and publish a version</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ch12--data-exchange-between-hubs">Data exchange between hubs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Address</th>
+<th>Access</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/exchange/manifest</code></td>
+<td>public</td>
+<td>Table of contents of the data package (404 if not offered)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/exchange/files/:file</code></td>
+<td>public</td>
+<td>One part of the package (<code>ndjson.gz</code>), 120 requests per hour</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/admin/exchange</code></td>
+<td>admin</td>
+<td>Settings and state</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/admin/exchange</code></td>
+<td>admin</td>
+<td>Save offering, fetching and the address</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/admin/exchange/run</code></td>
+<td>admin</td>
+<td>Fetch now</td>
 </tr>
 </tbody>
 </table></div>

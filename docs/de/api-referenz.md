@@ -34,6 +34,16 @@ Zugang: **offen** = ohne Anmeldung, **Konto** = jedes freigeschaltete Konto, **R
 | `GET` | `/api/admin/legal` | Admin | Alle Fassungen lesen |
 | `PUT` | `/api/admin/legal/:page/:lang` | Admin | Eine Fassung speichern und veröffentlichen |
 
+## Datenabgleich zwischen Hubs
+
+| Art | Adresse | Zugang | Zweck |
+|---|---|---|---|
+| `GET` | `/api/exchange/manifest` | offen | Inhaltsverzeichnis des Datenpakets (404, wenn nicht bereitgestellt) |
+| `GET` | `/api/exchange/files/:file` | offen | Ein Teil des Pakets (`ndjson.gz`), 120 Abrufe je Stunde |
+| `GET` | `/api/admin/exchange` | Admin | Einstellungen und Stand |
+| `PUT` | `/api/admin/exchange` | Admin | Bereitstellen, Holen und Adresse speichern |
+| `POST` | `/api/admin/exchange/run` | Admin | Jetzt holen |
+
 ## KI-Übersetzung
 
 | Art | Adresse | Zugang | Zweck |

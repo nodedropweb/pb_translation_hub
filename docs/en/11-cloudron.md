@@ -54,6 +54,34 @@ Loading this dump into the app database took about four minutes. Stop the app be
 
 Compare these numbers between the old and the new hub: projects (`SELECT COUNT(*) FROM projects`), users, and translations per language (`SELECT langcode, COUNT(*) FROM translations GROUP BY langcode`). The translation files under `hub-data/translations/<language>/` match the table rows, plus the helper files `_categories.json` and `_config.json`. Stored AI keys (`users.google_ai_key`, `users.deepl_api_key`) are readable only with the old `ENCRYPTION_KEY`.
 
+## Fetching data from another hub
+
+Instead of loading a database dump, a new hub can fetch its content from an existing one (`lib/dataExchange.js`). This is done under *Sync → Data exchange with another hub* (admins only) and works on any installation, not only on Cloudron.
+
+1. On the **source hub**, switch on "Offer own data as a package for other hubs". It then creates a package once a day, available under `/api/exchange/manifest`. The package is **public**.
+2. On the **new hub**, check the address and switch on "Fetch data every night", or press "Fetch now".
+
+Both are off on a new installation.
+
+**What is transferred:** projects, themes, organizations and their assignment, translations, use cases and keywords, dependencies, category texts, picks, glossary, installation counts, and the lists of ignored and priority projects.
+
+**What is not transferred:** accounts, e-mail addresses, keys, names and profiles of maintainers, who translated something, earlier versions, ratings, usage by websites, push data, settings, legal notice and privacy policy. Images uploaded on the source hub do not move either.
+
+**What happens to existing data:**
+
+| Here on the new hub | During the exchange |
+|---|---|
+| entry is missing | is added |
+| unchanged since the last exchange | gets the new state |
+| own, older AI text | replaced by the newer AI text |
+| own, newer AI text | stays |
+| written, changed or approved by hand | stays |
+| deleted | stays deleted until the source hub has a new state |
+
+Only the package parts that changed are fetched. Afterwards the hub rebuilds its search index.
+
+**Cost**, measured with the data of the live hub: the package is about 83 MB and takes about 30 seconds to create. The **first** exchange into an empty MySQL database imported about 239,000 entries in about 31 minutes; it runs in the background. If the app is restarted meanwhile, the next run picks up again.
+
 ## Resources
 
 Measured with the data of the live hub (about 63,000 projects, about 21,900 translations):

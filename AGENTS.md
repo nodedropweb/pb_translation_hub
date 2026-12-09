@@ -28,9 +28,9 @@ web_client/                 the interface
 server/
   index.js                  Express app, mounts routes, runs migrations on start
   db_migrate.js             migration runner
-  migrations/               NNN_description.sql, 001 to 040
-  routes/                   admin, ai, aiQueue, audit, auth, categories, dashboard, glossary,
-                            languagetool, legal, projects, siteUsage, store, storeData, storeRatings,
+  migrations/               NNN_description.sql, 001 to 043
+  routes/                   admin, ai, aiQueue, audit, auth, categories, dashboard, exchange,
+                            glossary, languagetool, legal, projects, siteUsage, store, storeData, storeRatings,
                             sync, syncSchedule, translations
   lib/                      about 50 modules: sync and scrape jobs, search, audit, checks, report, security
   scripts/                  one-off and cron jobs (import-agent-docs, rebuild-search-index, audit-cli, ...)

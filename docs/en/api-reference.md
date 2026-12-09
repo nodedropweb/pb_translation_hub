@@ -34,6 +34,16 @@ Access: **public** = no login, **account** = any approved account, **reviewer** 
 | `GET` | `/api/admin/legal` | admin | Read all versions |
 | `PUT` | `/api/admin/legal/:page/:lang` | admin | Save and publish a version |
 
+## Data exchange between hubs
+
+| Method | Address | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/exchange/manifest` | public | Table of contents of the data package (404 if not offered) |
+| `GET` | `/api/exchange/files/:file` | public | One part of the package (`ndjson.gz`), 120 requests per hour |
+| `GET` | `/api/admin/exchange` | admin | Settings and state |
+| `PUT` | `/api/admin/exchange` | admin | Save offering, fetching and the address |
+| `POST` | `/api/admin/exchange/run` | admin | Fetch now |
+
 ## AI translation
 
 | Method | Address | Access | Purpose |

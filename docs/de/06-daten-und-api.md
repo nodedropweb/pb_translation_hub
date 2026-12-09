@@ -46,6 +46,7 @@ Die Linien zeigen die fachliche Zuordnung über den Maschinennamen; Fremdschlüs
 | Themes | `store_themes`, `store_theme_usage`, `store_theme_releases` |
 | Anwendungsfälle | `store_module_docs`, `store_module_docs_i18n` (`source`: `ai` oder `human`) |
 | Läufe, Bericht | `store_scrape_settings`, `store_scrape_runs`, `store_scrape_log`, `store_report_settings`, `store_push_keys`, `store_push_subscriptions`, `store_resource_samples` |
+| Datenabgleich | `store_exchange_state` ([Daten von einem anderen Hub holen](11-cloudron.md#daten-laufend-von-einem-anderen-hub-holen)) |
 | Verwaltung | `site_settings`, `site_usage_sites`, `site_usage_daily`, `schema_migrations` |
 
 In `source`-Spalten bedeutet `manual` bzw. `human`: **Automatik lässt die Finger davon.**
@@ -59,6 +60,7 @@ In `source`-Spalten bedeutet `manual` bzw. `human`: **Automatik lässt die Finge
 | `metadata/<modul>.json` | Rohdaten von drupal.org |
 | `status.json` | Stand des Abgleichs |
 | `audit_backups/` | Sicherungen vor Korrekturen |
+| `exchange/` | Datenpaket für andere Hubs, falls bereitgestellt |
 | `agent-docs/` | sparsamer Abzug der Anwendungsfälle |
 
 ## Öffentliche Schnittstellen

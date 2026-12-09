@@ -754,6 +754,7 @@ app.use('/api', require('./routes/store')(ctx)); // Empfehlungen/Kategorietexte 
 app.use('/api', require('./routes/storeData')(ctx)); // Personen, Organisationen, Projekt-Metadaten, Lücken
 app.use('/api', require('./routes/storeRatings')(ctx)); // Bewertungen von Modulen
 app.use('/api', require('./routes/legal')(ctx)); // Impressum und Datenschutzerklärung
+app.use('/api', require('./routes/exchange')(ctx)); // Datenabgleich zwischen Hubs
 app.use('/api', require('./routes/syncSchedule')(ctx));
 app.use('/api', require('./routes/sync')(ctx));
 app.use('/api', require('./routes/projects')(ctx));
@@ -967,6 +968,7 @@ app.listen(PORT, async () => {
   // Automatische Läufe: Reihenfolge, Gleichzeitigkeit und Zeitfenster stehen im Store-Bereich unter "Läufe".
   require('./lib/reportScheduler').startReportScheduler(db);
   require('./lib/resourceMonitor').start(db);
+  require('./lib/dataExchange').start(db, { dataDir: DATA_DIR, translationsDir: TRANSLATIONS_DIR });
   runs.start();
   console.log('[Läufe] Zeitplan aktiv (Einstellungen im Store-Bereich unter "Läufe")');
 

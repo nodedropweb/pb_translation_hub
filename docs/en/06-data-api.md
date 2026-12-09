@@ -46,6 +46,7 @@ The lines show the logical relation through the machine name; the database does 
 | Themes | `store_themes`, `store_theme_usage`, `store_theme_releases` |
 | Use cases | `store_module_docs`, `store_module_docs_i18n` (`source`: `ai` or `human`) |
 | Runs, report | `store_scrape_settings`, `store_scrape_runs`, `store_scrape_log`, `store_report_settings`, `store_push_keys`, `store_push_subscriptions`, `store_resource_samples` |
+| Data exchange | `store_exchange_state` ([fetching data from another hub](11-cloudron.md#fetching-data-from-another-hub)) |
 | Administration | `site_settings`, `site_usage_sites`, `site_usage_daily`, `schema_migrations` |
 
 In `source` columns, `manual` or `human` means: **automation keeps its hands off.**
@@ -59,6 +60,7 @@ In `source` columns, `manual` or `human` means: **automation keeps its hands off
 | `metadata/<module>.json` | raw data from drupal.org |
 | `status.json` | sync state |
 | `audit_backups/` | backups made before fixes |
+| `exchange/` | data package for other hubs, if offered |
 | `agent-docs/` | sparse checkout of the use cases |
 
 ## Public API

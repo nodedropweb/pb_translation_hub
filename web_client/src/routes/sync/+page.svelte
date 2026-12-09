@@ -8,6 +8,7 @@
 	import type { QueueJob, SyncStatus } from '#lib/api/types.js';
 	import { aiQueue } from '#lib/state/aiQueue.svelte.js';
 	import { formatEta } from '#lib/eta.js';
+	import DataExchangeCard from '#lib/components/DataExchangeCard.svelte';
 
 	let status = $state<SyncStatus | null>(null);
 	let loadError = $state('');
@@ -510,6 +511,8 @@
 			</div>
 		{/if}
 	</section>
+
+	{#if isAdmin}<DataExchangeCard />{/if}
 
 	<section class="glass-card block" id="queue" aria-labelledby="queue-h">
 		<h3 id="queue-h"><Sparkles class="icon" strokeWidth={1.5} /> {t('KI-Übersetzungen im Hintergrund')}</h3>
